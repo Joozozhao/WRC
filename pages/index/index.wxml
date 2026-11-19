@@ -126,6 +126,36 @@
     </view>
   </view>
 
+  <view class="home-section home-marathon">
+    <view class="home-marathon-carousel" wx:if="{{marathonPosters.length > 0}}">
+      <swiper class="home-marathon-swiper" current="{{marathonSlideIndex}}" autoplay="{{marathonVisible && marathonPosters.length > 1}}" circular="{{marathonPosters.length > 1}}" indicator-dots="{{marathonPosters.length > 1}}" indicator-color="rgba(255,255,255,0.5)" indicator-active-color="#d9ff3f" interval="4500" duration="400" bindchange="onMarathonSlideChange">
+        <swiper-item wx:for="{{marathonPosters}}" wx:key="id">
+          <view class="home-marathon-slide" data-id="{{item.id}}" catchtap="toMarathon" role="button" aria-label="查看{{item.name}}赛事详情，{{item.posterStatusLabel}}，{{item.raceStartLabel ? '开跑 ' + item.raceStartLabel : '开跑时间待公布'}}">
+            <image wx:if="{{!item.imageFailed}}" class="home-marathon-poster" src="{{item.posterUrl}}" mode="aspectFill" data-id="{{item.id}}" binderror="onMarathonPosterError"></image>
+            <view class="home-marathon-poster-fallback" wx:else>
+              <text>{{item.name}}</text>
+              <text class="home-marathon-poster-tip">海报暂不可用，点击查看赛事</text>
+            </view>
+            <view class="home-marathon-status is-{{item.posterStatus}}">
+              <view class="home-marathon-status-dot"></view>
+              <text>{{item.posterStatusLabel}}</text>
+            </view>
+            <view class="home-marathon-time">
+              <text class="home-marathon-start">{{item.raceStartLabel ? '开跑 ' + item.raceStartLabel : '开跑时间待公布'}}</text>
+              <text class="home-marathon-countdown" wx:if="{{item.daysToStart > 0}}">还剩 <text class="home-marathon-days">{{item.daysToStart}}</text> 天</text>
+              <text class="home-marathon-countdown" wx:elif="{{item.daysToStart === 0}}">今天开跑</text>
+            </view>
+          </view>
+        </swiper-item>
+      </swiper>
+      <text class="home-marathon-counter" wx:if="{{marathonPosters.length > 1}}" aria-hidden="true">{{marathonSlideIndex + 1}} / {{marathonPosters.length}}</text>
+    </view>
+    <view class="home-marathon-empty" wx:else bindtap="toMarathon" role="button">{{marathonRecommendationLoading ? '推荐赛事加载中' : (marathonRecommendationError ? '推荐暂不可用，查看全部赛事' : '暂无推荐赛事，查看全部赛事')}}</view>
+    <view class="home-marathon-all" wx:if="{{marathonPosters.length > 0}}" bindtap="toMarathon" role="button">全部赛事 →</view>
+    <text class="home-marathon-note" wx:if="{{marathonLocalPreview}}">本机推荐预览 · 仅当前账号可见</text>
+    <text class="home-marathon-note is-error" wx:if="{{marathonRecommendationError}}" bindtap="loadMarathonRecommendations" role="button">推荐更新失败，点击重试</text>
+  </view>
+
   <view class="home-friends home-section">
     <view class="home-friends-heading">
       <view class="home-friends-head-left">

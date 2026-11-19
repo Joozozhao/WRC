@@ -46,7 +46,9 @@
     "pages/cropper/cropper",
     "pages/cropper2/cropper",
     "pages/results/results",
-    "pages/edituser/edituser"
+    "pages/edituser/edituser",
+    "pages/marathon/marathon",
+    "pages/marathondetail/marathondetail"
   ],
   "window": {
     "navigationStyle": "custom"

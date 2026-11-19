@@ -1,0 +1,89 @@
+<site-header show-back="{{true}}" back-url="/pages/index/index"></site-header>
+<view class="race-page">
+  <block wx:if="{{event}}">
+    <view class="race-hero">
+      <view class="race-hero-top">
+        <text class="race-status {{event.status === 'open' ? 'is-open' : ''}}">{{event.statusText}}</text>
+        <button class="share-button" size="mini" open-type="share" aria-label="分享赛事">分享 ↗</button>
+      </view>
+      <text class="race-title">{{event.name}}</text>
+      <view class="race-tags">
+        <text class="race-tag" wx:for="{{event.projectTypes}}" wx:key="*this">{{item}}</text>
+        <text class="race-tag" wx:for="{{event.certifications}}" wx:key="*this">{{item}}</text>
+      </view>
+    </view>
+
+    <view class="race-section">
+      <text class="section-title">比赛信息</text>
+      <view class="facts">
+        <view class="fact"><text class="fact-label">比赛时间</text><text class="fact-value">{{event.raceDate}}</text></view>
+        <view class="fact"><text class="fact-label">起跑地点</text><text class="fact-value">{{event.location}}</text></view>
+        <view class="fact"><text class="fact-label">赛事规模</text><text class="fact-value">{{event.scale}}</text></view>
+      </view>
+    </view>
+
+    <view class="race-section registration-section">
+      <text class="section-title">报名信息</text>
+      <view class="facts">
+        <view class="fact"><text class="fact-label">报名周期</text><text class="fact-value">{{event.regPeriod}}</text></view>
+        <view class="fact"><text class="fact-label">报名费用</text><text class="fact-value">{{event.fee}}</text></view>
+        <view class="fact"><text class="fact-label">报名进度</text><text class="fact-value">{{event.regDeadline}}</text></view>
+      </view>
+      <view class="channel">
+        <text class="channel-title">官方报名通道</text>
+        <text class="channel-name">{{event.officialChannel}}</text>
+        <text class="body-copy" wx:if="{{event.officialUrl}}">{{event.officialUrl}}</text>
+        <text class="channel-site" wx:if="{{event.officialSite}}" user-select="{{true}}">{{event.officialSite}}</text>
+        <view class="copy-button" wx:if="{{event.officialChannel && event.officialSite}}" bindtap="copyChannel" hover-class="race-touch" role="button">复制报名通道名称</view>
+        <view wx:if="{{event.qrCode}}" class="qr-entry" bindtap="previewQrCode" hover-class="race-touch" role="button" aria-label="放大官方报名二维码">
+          <image class="qr-image" src="{{event.qrCode}}" mode="aspectFit" show-menu-by-longpress="{{true}}"></image>
+          <view class="qr-copy">
+            <text class="channel-name">官方报名二维码</text>
+            <text class="body-copy">{{event.qrCaption || '点击放大，长按识别'}}</text>
+          </view>
+        </view>
+        <text class="qr-note" wx:else>二维码待官方核实</text>
+      </view>
+    </view>
+
+    <view class="race-section">
+      <text class="section-title">赛事介绍与规程</text>
+      <text class="body-copy">{{event.highlights}}</text>
+      <view class="rule-list">
+        <view class="rule" wx:for="{{event.introDetails}}" wx:key="*this">
+          <view class="rule-dot"></view>
+          <text class="rule-copy">{{item}}</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="race-section">
+      <text class="section-title">报名与领物材料</text>
+      <view class="material-list">
+        <view class="material" wx:for="{{event.materials}}" wx:key="name">
+          <view class="material-head">
+            <text class="material-name">{{item.name}}</text>
+            <text class="material-badge {{item.required ? 'is-required' : ''}}">{{item.required ? '必备' : '备选'}}</text>
+          </view>
+          <text class="body-copy">{{item.desc}}</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="race-section club-section" wx:if="{{event.clubTip}}">
+      <text class="section-title">WRC 跑团提示</text>
+      <text class="body-copy">{{event.clubTip}}</text>
+    </view>
+
+    <text class="race-footer">报名时间及规程以赛事组委会官方发布为准。</text>
+    <navigator wx:if="{{standalone}}" class="list-link" url="/pages/marathon/marathon" open-type="redirect">查看全部赛事 →</navigator>
+  </block>
+
+  <view class="race-section" wx:else>
+    <text class="section-title">未找到该赛事</text>
+    <text class="body-copy">可在赛事列表中查看当前收录的比赛。</text>
+    <navigator class="list-link" url="/pages/marathon/marathon" open-type="redirect">查看赛事列表</navigator>
+  </view>
+</view>
+
+<image-viewer id="imageViewer" />

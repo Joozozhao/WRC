@@ -1,0 +1,11 @@
+{
+  "usingComponents": {
+    "site-header": "/components/site-header/site-header"
+  },
+  "navigationStyle": "custom",
+  "backgroundTextStyle": "dark",
+  "navigationBarBackgroundColor": "#fbfcf9",
+  "navigationBarTitleText": "马拉松预告与报名",
+  "navigationBarTextStyle": "black",
+  "backgroundColor": "#fbfcf9"
+}

@@ -112,6 +112,9 @@ require.cache[UTIL_PATH] = {
 
 require(PAGE_PATH);
 
+const activePages = [];
+test.afterEach(() => activePages.splice(0).forEach(page => page.onUnload()));
+
 function createPage(userId) {
   appInstance.globalData.userId = userId;
   appInstance.globalData.openId = userId > 0 ? "openid-" + userId : "";
@@ -126,6 +129,7 @@ function createPage(userId) {
   instance.data = JSON.parse(JSON.stringify(pageConfig.data));
   instance.setData = function (patch) { Object.assign(this.data, patch); };
   instance.onLoad();
+  activePages.push(instance);
   return instance;
 }
 

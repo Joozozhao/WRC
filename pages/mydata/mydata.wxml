@@ -138,6 +138,9 @@
         <view class="profile-guide-row" bindtap="goChallenge" hover-class="profile-touch" role="button" aria-label="看看挑战">
           <text>看看挑战</text><text class="profile-guide-desc">为自己定个目标 →</text>
         </view>
+        <view class="profile-guide-row" bindtap="toMarathon" hover-class="profile-touch" role="button" aria-label="马拉松报名预告">
+          <text>马拉松报名预告</text><text class="profile-guide-desc">在报赛事 · 二维码与材料 →</text>
+        </view>
       </view>
 
       <block wx:if="{{userId > 0}}">
@@ -158,6 +161,13 @@
               <view class="profile-service-main">
                 <text class="profile-service-name">运动月报</text>
                 <text class="profile-service-desc">月度跑历或跑步故事，分享给跑友</text>
+              </view>
+              <text class="profile-service-arrow">→</text>
+            </view>
+            <view class="profile-service-row" bindtap="toMarathon" hover-class="profile-touch" role="button" aria-label="查看马拉松报名预告">
+              <view class="profile-service-main">
+                <text class="profile-service-name">马拉松报名预告</text>
+                <text class="profile-service-desc">近期可报名赛事介绍、材料清单与二维码</text>
               </view>
               <text class="profile-service-arrow">→</text>
             </view>

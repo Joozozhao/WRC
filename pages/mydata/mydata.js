@@ -192,6 +192,10 @@ Page({
     wx.navigateTo({ url: "../manage/manage" });
   },
 
+  toMarathon: function() {
+    wx.navigateTo({ url: "../marathon/marathon" });
+  },
+
   getWeekRuns: function(userId) {
     var that = this;
     if (!userId || userId <= 0) return;

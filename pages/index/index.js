@@ -2,10 +2,21 @@ const homeSummary = require("../../utils/home-month-summary.js")
 const levelForDistance = require("../../utils/run-heatmap-level.js")
 const util = require('../../utils/util.js')
 const playPageMotion = require('../../utils/page-motion.js')
+const marathonEvents = require('../../utils/marathon-events.js')
+const marathonRecommendations = require('../../utils/marathon-recommendations.js').createService({
+  events: marathonEvents.getMarathonEvents('all'),
+  wxApi: typeof wx !== 'undefined' ? wx : null
+})
 // index.js
 // 获取应用实例
 const app = getApp()
 var day = ["今天", "明天", "后天"];
+
+function getMarathonSlides(posters) {
+  const now = Date.now()
+  return posters.map(poster => Object.assign({}, poster,
+    marathonEvents.getMarathonPosterInfo(marathonEvents.getMarathonById(poster.id), now)))
+}
 
 function parseChallengeMonth(entry) {
   if (!entry) return null
@@ -166,7 +177,13 @@ Page({
     monthGoalStatus: "idle",
     monthGoalCaption: "本月默认参考目标 · 77 公里",
     currentMonthNum: (new Date()).getMonth() + 1,
-    calendarExpanded: false
+    calendarExpanded: false,
+    marathonPosters: marathonRecommendations.localOnly ? getMarathonSlides(marathonRecommendations.defaultState().items) : [],
+    marathonSlideIndex: 0,
+    marathonVisible: true,
+    marathonLocalPreview: false,
+    marathonRecommendationLoading: !marathonRecommendations.localOnly,
+    marathonRecommendationError: false
   },
   toggleCalendar: function () {
     this.setData({ calendarExpanded: !this.data.calendarExpanded })
@@ -368,6 +385,52 @@ Page({
   },
   toChallengeList: function () {
     wx.switchTab({ url: '../challenge/challenge' })
+  },
+  toMarathon: function (e) {
+    const id = e && e.currentTarget && e.currentTarget.dataset && e.currentTarget.dataset.id
+    const url = id
+      ? '/pages/marathondetail/marathondetail?id=' + encodeURIComponent(id)
+      : '/pages/marathon/marathon'
+    wx.navigateTo({ url })
+  },
+  loadMarathonRecommendations: function () {
+    const userId = app.globalData.userId || 0
+    const version = (this._marathonRecommendationVersion || 0) + 1
+    this._marathonRecommendationVersion = version
+    this.setData({ marathonRecommendationLoading: true, marathonRecommendationError: false })
+    return marathonRecommendations.load(userId).then(state => {
+      if (this._marathonDestroyed || version !== this._marathonRecommendationVersion || String(app.globalData.userId || 0) !== String(userId)) return
+      this.setData({
+        marathonPosters: getMarathonSlides(state.items),
+        marathonSlideIndex: 0,
+        marathonLocalPreview: state.source === 'preview',
+        marathonRecommendationLoading: false,
+        marathonRecommendationError: false
+      })
+    }).catch(() => {
+      if (!this._marathonDestroyed && version === this._marathonRecommendationVersion) this.setData({ marathonRecommendationLoading: false, marathonRecommendationError: true })
+    })
+  },
+  refreshMarathonClock: function () {
+    clearTimeout(this._marathonClockTimer)
+    if (!this.data.marathonVisible || this._marathonDestroyed) return
+    const posters = this.data.marathonPosters
+    const slides = getMarathonSlides(posters)
+    if (slides.some((slide, index) => slide.posterStatus !== posters[index].posterStatus ||
+      slide.daysToStart !== posters[index].daysToStart)) {
+      this.setData({ marathonPosters: slides })
+    }
+    const nextMinute = 60000 - Date.now() % 60000
+    this._marathonClockTimer = setTimeout(() => this.refreshMarathonClock(), nextMinute)
+  },
+  onMarathonSlideChange: function (e) {
+    const index = Number(e && e.detail && e.detail.current)
+    if (Number.isInteger(index) && index >= 0 && index < this.data.marathonPosters.length) this.setData({ marathonSlideIndex: index })
+  },
+  onMarathonPosterError: function (e) {
+    const id = e && e.currentTarget && e.currentTarget.dataset.id
+    if (!id) return
+    this.setData({ marathonPosters: this.data.marathonPosters.map(item => item.id === id ? Object.assign({}, item, { imageFailed: true }) : item) })
   },
   initHomeHeatmap: function (userId) {
     const now = new Date();
@@ -1060,16 +1123,19 @@ Page({
     this.initHomeHeatmap(userId)
     this.initRecord()
     this.loadHomeSvipAvatars()
+    this.loadMarathonRecommendations()
     wx.stopPullDownRefresh()
     this.timeOut()
   },
   onShow: function () {
+    this._marathonDestroyed = false
     playPageMotion(this)
     wx.hideTabBar();
     app.editTabbar();
     var userId = app.globalData.userId
     this.setData({
       userId: userId,
+      marathonVisible: true,
       serialDay: null
     })
     this.setTodayLabel()
@@ -1081,6 +1147,8 @@ Page({
     this.initHomeHeatmap(userId)
     this.initRecord()
     this.loadHomeSvipAvatars()
+    this.loadMarathonRecommendations()
+    this.refreshMarathonClock()
   },
   myLogin: function() {
     var that = this
@@ -1162,7 +1230,16 @@ Page({
       })
     }
   },
-  onHide: function () {},
+  onHide: function () {
+    this._marathonRecommendationVersion = (this._marathonRecommendationVersion || 0) + 1
+    clearTimeout(this._marathonClockTimer)
+    this.setData({ marathonVisible: false })
+  },
+  onUnload: function () {
+    this._marathonDestroyed = true
+    clearTimeout(this._marathonClockTimer)
+    this._marathonRecommendationVersion = (this._marathonRecommendationVersion || 0) + 1
+  },
   onShareAppMessage: function (res) {
     if (res.from === 'button') {
       // 来自页面内转发按钮
