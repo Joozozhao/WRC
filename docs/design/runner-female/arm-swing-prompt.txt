@@ -1,0 +1,21 @@
+Use case: identity-preserve
+Asset type: corrected eight-frame full-body running-cycle sprite sheet for a looping GIF.
+Reference image: preserve this SAME female runner character, cheerful simple face, high dark-green ponytail, lime headband, teal singlet, forest-green shorts, green/lime shoes and flat clean illustration style. Warm skin. The reference gives IDENTITY ONLY. Repose the limbs for every frame.
+
+CRITICAL CORRECTION: THE ARMS MUST ACTUALLY SWING THROUGH THE RUN CYCLE. A repeated frozen upper body or copied arms across cells is a failed result. Animate BOTH arms from their SHOULDER joints, with elbows staying bent about 90 degrees and hands moving through an obvious large front-to-back arc. Include intermediate poses where BOTH hands are LOW near the WAIST. Do NOT show the same fist in front of the chest in all eight cells. Render the near arm in brighter warm skin and the far arm in a visibly darker warm skin, and add a small lime wristband ONLY to the near arm to visibly track its swing. Near/far arm identities stay consistent.
+
+Layout: exactly FOUR equal columns by TWO equal rows, landscape 2:1 canvas, eight equal square cells, one full-body runner per cell, read left-to-right then top-to-bottom. Consistent body size, hip position and invisible ground baseline in every cell. Full ponytail and limbs inside each cell with comfortable transparent margins. All runners face RIGHT. No gridlines, numbers or labels.
+
+EXACT ARM CHOREOGRAPHY for the brighter near arm with lime wristband:
+1: maximal FORWARD swing: near elbow extends ahead of torso, near fist high near the face. Darker far elbow points behind, far hand low near hip.
+2: near arm swings DOWN and back: fist midway between chest and WAIST, elbow closer to side. Far arm moves forward from behind.
+3: near upper arm hangs nearly VERTICAL below shoulder, bent forearm forward at WAIST level. Both fists are low, NOT near the face.
+4: near upper arm swings BEHIND the torso, elbow clearly behind waist, fist low at hip. Darker far fist now rises forward toward face.
+5: maximal BACKWARD swing: near elbow distinctly far behind torso and wristband fist beside hip. Far elbow and fist are fully FORWARD and UP. Near arm must be visibly REVERSED compared to frame 1.
+6: near arm returns forward from behind: elbow behind torso but closer, wristband hand still low. Far arm swings downward.
+7: near upper arm nearly VERTICAL again, wristband hand at WAIST level; both hands low. This is the other middle crossing.
+8: near arm comes forward and UP again, fist midway to the face, ready to return to frame 1. Far arm swings back.
+
+Legs: the near leg always swings OPPOSITE the near arm. In frame 1 near arm forward = near leg kicks back; frame 5 near arm back = near knee forward. Show supporting/passing/lifted/airborne running phases, alternate two legs across the whole cycle, never extra limbs. Keep shoulder sway and body bob subtle, head stable and ponytail bouncing lightly. Never reuse one static upper-body silhouette for all frames.
+
+Background: ACTUAL transparent alpha, including gutters. Clean solid edges, no white halo, shadow, ground, checkerboard, dots, motion lines, text, logo or watermark. This will be cut into eight cells and played in order as an animation: arm angles and hand heights MUST CHANGE in sequence.

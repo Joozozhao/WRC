@@ -2,7 +2,8 @@
   "usingComponents": {
     "tabbar": "../../components/tabbarComponent/tabbar",
     "all-activity": "../../components/all-activity/all-activity",
-    "site-header": "../../components/site-header/site-header"
+    "site-header": "../../components/site-header/site-header",
+    "image-viewer": "/components/image-viewer/image-viewer"
   },
   "navigationStyle": "custom",
   "backgroundTextStyle": "dark",

@@ -50,8 +50,8 @@
           <view class="runner-info">
             <view class="runner-row">
               <text class="runner-name">{{item.name || item.nick_name || '微马跑者'}}</text>
-              <text class="runner-tag tag-area" wx:if="{{item.address}}">{{item.address}}</text>
-              <text class="runner-tag tag-type {{item.acty_id == 0 ? 'tag-daily' : 'tag-group'}}">{{item.acty_id == 0 ? '日常跑' : '团跑'}}</text>
+              <view class="runner-tag tag-area" wx:if="{{item.address}}">{{item.address}}</view>
+              <view class="runner-tag tag-type {{item.acty_id == 0 ? 'tag-daily' : 'tag-group'}}">{{item.acty_id == 0 ? '日常跑' : '团跑'}}</view>
             </view>
             <text class="runner-time">{{item.create_time}}</text>
           </view>

@@ -3,113 +3,120 @@ const util = require('../../utils/util.js')
 const app = getApp()
 const defaultAvatarUrl = 'https://mmbiz.qpic.cn/mmbiz/icTdbqWNOwNRna42FI242Lcia07jQodd2FJGIYQfG0LAJGFxM4FbnQP6yfMxBgJ0F3YRqJCJ1aPAK2dQagdusBZg/0';
 
-Page({
+function safeDecode(value) {
+  if (!value || value === 'undefined' || value === 'null') return '';
+  try {
+    return decodeURIComponent(value);
+  } catch (err) {
+    return String(value);
+  }
+}
 
-  /**
-   * 页面的初始数据
-   */
+Page({
   data: {
     avatarUrl: defaultAvatarUrl,
-    theme: wx.getSystemInfoSync().theme
+    nickName: '',
+    avatarChanged: false,
+    theme: (typeof wx.getSystemInfoSync === 'function' && wx.getSystemInfoSync().theme) || 'light'
   },
 
   onChooseAvatar(e) {
-    const { avatarUrl } = e.detail 
+    const avatarUrl = e && e.detail && e.detail.avatarUrl;
+    if (!avatarUrl) return;
     this.setData({
-      avatarUrl,
-    })
+      avatarUrl: avatarUrl,
+      avatarChanged: true
+    });
   },
+
+  submitProfileUpdate(headerUrl, nickname) {
+    const hideLoading = () => {
+      if (typeof wx.hideLoading === 'function') wx.hideLoading({ fail: () => {} });
+    };
+    const data = {
+      userId: app.globalData.userId,
+      header: headerUrl,
+      name: nickname
+    };
+    util.request('user/updatewxuser', 'POST', data, '数据加载中 ...', (res) => {
+      hideLoading();
+      if (res && res.data && res.data.success) {
+        wx.showToast({ title: '保存成功', icon: 'success', duration: 1000 });
+        setTimeout(() => {
+          wx.navigateBack({ delta: 1 });
+        }, 800);
+      } else {
+        wx.showToast({ title: (res && res.data && res.data.error) || '保存失败，请重试', icon: 'none' });
+      }
+    }, () => {
+      hideLoading();
+    });
+  },
+
   formSubmit(e) {
-    console.log('昵称：', e.detail.value.nickname)
-    var that = this
-    //上传本地图片
+    const rawNick = (e && e.detail && e.detail.value && e.detail.value.nickname) || this.data.nickName || '';
+    const nickname = String(rawNick).trim();
+    if (!nickname) {
+      wx.showToast({ title: '请输入昵称', icon: 'none' });
+      return;
+    }
+
+    const avatarUrl = String(this.data.avatarUrl || '');
+    const isLocalFile = this.data.avatarChanged || /^(?:wxfile:\/\/|http:\/\/tmp\/|file:\/\/)/i.test(avatarUrl);
+    if (typeof wx.showLoading === 'function') {
+      wx.showLoading({ title: '正在保存...', mask: true });
+    }
+    const hideLoading = () => {
+      if (typeof wx.hideLoading === 'function') wx.hideLoading({ fail: () => {} });
+    };
+
+    if (!isLocalFile) {
+      this.submitProfileUpdate(avatarUrl, nickname);
+      return;
+    }
+
     wx.uploadFile({
-      filePath: this.data.avatarUrl,
+      filePath: avatarUrl,
       name: 'file',
       url: 'https://applet.51welink.com/sport/user/uploadimg',
       formData: {
         userId: app.globalData.userId,
         fileId: 'file'
       },
-      success: function (ret) {
-        var obj = JSON.parse(ret.data)
-        var data = {
-          userId: app.globalData.userId,
-          header: obj.data.img,
-          name: e.detail.value.nickname
+      success: (ret) => {
+        let obj = {};
+        try {
+          obj = JSON.parse(ret.data);
+        } catch (err) {
+          obj = {};
         }
-        util.request('user/updatewxuser', 'POST', data, '数据加载中 ...', (res) => {
-          console.log(res);
-          if (res.data.success) {
-            wx.navigateBack({
-              delta: 1
-            });
-          }
-        })
+        const uploadedUrl = obj && obj.data && obj.data.img;
+        if (!uploadedUrl) {
+          hideLoading();
+          wx.showToast({ title: '上传头像失败，请重试', icon: 'none' });
+          return;
+        }
+        this.submitProfileUpdate(uploadedUrl, nickname);
+      },
+      fail: () => {
+        hideLoading();
+        wx.showToast({ title: '上传头像失败，请重试', icon: 'none' });
       }
-    })
+    });
   },
 
-  /**
-   * 生命周期函数--监听页面加载
-   */
   onLoad(options) {
+    const decodedAvatar = safeDecode(options && options.avatarurl);
+    const decodedNickname = safeDecode(options && options.nickname);
     this.setData({
-      avatarUrl: options.avatarurl
-    })
-    wx.onThemeChange((result) => {
-      this.setData({
-        theme: result.theme
-      })
-    })
-  },
-
-  /**
-   * 生命周期函数--监听页面初次渲染完成
-   */
-  onReady() {
-
-  },
-
-  /**
-   * 生命周期函数--监听页面显示
-   */
-  onShow() {
-
-  },
-
-  /**
-   * 生命周期函数--监听页面隐藏
-   */
-  onHide() {
-
-  },
-
-  /**
-   * 生命周期函数--监听页面卸载
-   */
-  onUnload() {
-
-  },
-
-  /**
-   * 页面相关事件处理函数--监听用户下拉动作
-   */
-  onPullDownRefresh() {
-
-  },
-
-  /**
-   * 页面上拉触底事件的处理函数
-   */
-  onReachBottom() {
-
-  },
-
-  /**
-   * 用户点击右上角分享
-   */
-  onShareAppMessage() {
-
+      avatarUrl: decodedAvatar || defaultAvatarUrl,
+      nickName: decodedNickname,
+      avatarChanged: false
+    });
+    if (typeof wx.onThemeChange === 'function') {
+      wx.onThemeChange((result) => {
+        this.setData({ theme: result.theme });
+      });
+    }
   }
 })

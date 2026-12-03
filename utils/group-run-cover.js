@@ -1,3 +1,4 @@
+const { applyGroupPhotoOrder } = require('./group-photo-order.js')
 const DEFAULT_GROUP_COVER = '/images/redesign/group-run-default-cover.jpg'
 const COVER_SYNC_CONCURRENCY = 3
 
@@ -10,10 +11,11 @@ function isUploadedGroupCover(value) {
   return !!url && !/(?:^|\/)group-run-default-cover\.(?:jpg|png)(?:[?#].*)?$/i.test(url)
 }
 
-function normalizeGroupPhotos(photos) {
-  return (Array.isArray(photos) ? photos : [])
+function normalizeGroupPhotos(photos, actyId) {
+  const normalized = (Array.isArray(photos) ? photos : [])
     .filter(item => item && imageUrl(item.img_url))
     .map(item => Object.assign({}, item, { img_url: imageUrl(item.img_url) }))
+  return actyId ? applyGroupPhotoOrder(actyId, normalized) : normalized
 }
 
 // 默认图地址可能已经保存在 acty_img 中；它仍然只是占位图。
@@ -69,7 +71,7 @@ function drainGroupPhotos(page, request) {
         const index = (page.data.activityList || []).findIndex(item => String(item.id) === job.id)
         if (index < 0) return
         const item = page.data.activityList[index]
-        const photos = normalizeGroupPhotos(res.data.data)
+        const photos = normalizeGroupPhotos(res.data.data, job.id)
         const failed = (page._failedCovers || {})[job.id]
         page.setData({
           ['activityList[' + index + '].cover_photos']: photos,

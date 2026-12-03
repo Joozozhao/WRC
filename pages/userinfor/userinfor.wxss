@@ -175,6 +175,23 @@ page {
   background: #d9ff3f;
   color: #062b23;
 }
+.logout-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 88rpx;
+  margin-top: 24rpx;
+  border-radius: 50rpx;
+  border: 1rpx solid #e3ebe4;
+  background: #fff;
+  color: #b5453b;
+  font-size: 27rpx;
+  font-weight: 600;
+  box-sizing: border-box;
+}
+.logout-btn-hover {
+  opacity: 0.72;
+}
 .version-tip {
   margin-top: 36rpx;
   color: #a4b0a7;

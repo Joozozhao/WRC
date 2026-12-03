@@ -181,13 +181,13 @@
             <view class="member-info">
               <view class="name-row">
                 <text class="member-name">{{item.user_name || item.nick_name || '跑友'}}</text>
-                <text class="level-badge vip" wx:if="{{item.levelLabel}}">{{item.levelLabel}}</text>
+                <view class="level-badge vip" wx:if="{{item.levelLabel}}">{{item.levelLabel}}</view>
               </view>
               <view class="meta-row">
-                <text class="profile-badge profile-gender-badge" wx:if="{{item.genderLabel}}">{{item.genderLabel}}</text>
+                <view class="profile-badge profile-gender-badge" wx:if="{{item.genderLabel}}">{{item.genderLabel}}</view>
                 <view wx:if="{{item.regionLabel}}" class="profile-badge profile-region-badge"><image class="profile-region-icon" src="/images/place.png" mode="aspectFit"></image><text>{{item.regionLabel}}</text></view>
                 <text class="member-id">ID {{item.id}}</text>
-                <text class="member-status-tag" wx:if="{{item.isCompleted}}">已达标</text>
+                <view class="member-status-tag" wx:if="{{item.isCompleted}}">已达标</view>
               </view>
             </view>
 

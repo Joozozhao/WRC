@@ -48,7 +48,7 @@
       <view class="home-month-progress-fill" style="width: {{weekProgressWidth}};"></view>
     </view>
 
-    <view class="home-month-caption-wrap" bindtap="{{(monthSummaryError || monthGoalStatus === 'error') ? 'retryMonthSummary' : ''}}">
+    <view class="home-month-caption-wrap" bindtap="{{userId <= 0 ? 'openLogin' : ((monthSummaryError || monthGoalStatus === 'error') ? 'retryMonthSummary' : '')}}">
       <text class="home-month-caption {{(monthSummaryError || monthGoalStatus === 'error') ? 'is-error' : ''}}">{{userId <= 0 ? "登录后查看本周跑量 · 折算本周目标 19.25 公里" : (monthSummaryError ? "跑量数据加载失败，点击重试" : (monthGoalStatus === "error" ? "目标确认失败，点击重试" : (monthSummaryLoading || monthGoalStatus === "loading" ? "正在同步本周目标与跑量…" : (weekGoalCaption || "本周跑量记录"))))}}</text>
       <image wx:if="{{userId > 0 && (monthSummaryError || monthGoalStatus === 'error')}}" class="home-caption-retry-icon" src="/images/redesign/chevron.svg" mode="aspectFit"></image>
     </view>
@@ -126,6 +126,34 @@
     </view>
   </view>
 
+  <view class="home-section home-marathon">
+    <view class="home-marathon-carousel" wx:if="{{marathonPosters.length > 0}}">
+      <swiper class="home-marathon-swiper" current="{{marathonSlideIndex}}" autoplay="{{marathonVisible && marathonPosters.length > 1}}" circular="{{marathonPosters.length > 1}}" indicator-dots="{{marathonPosters.length > 1}}" indicator-color="rgba(255,255,255,0.5)" indicator-active-color="#d9ff3f" interval="4500" duration="400" bindchange="onMarathonSlideChange">
+        <swiper-item wx:for="{{marathonPosters}}" wx:key="id">
+          <view class="home-marathon-slide" data-id="{{item.id}}" catchtap="toMarathon" role="button" aria-label="查看{{item.name}}赛事详情，{{item.posterStatusLabel}}，{{item.raceStartLabel ? '开跑 ' + item.raceStartLabel : '开跑时间待公布'}}">
+            <image wx:if="{{!item.imageFailed}}" class="home-marathon-poster" src="{{item.posterUrl}}" mode="aspectFill" data-id="{{item.id}}" binderror="onMarathonPosterError"></image>
+            <view class="home-marathon-poster-fallback" wx:else>
+              <text>{{item.name}}</text>
+              <text class="home-marathon-poster-tip">海报暂不可用，点击查看赛事</text>
+            </view>
+            <view class="home-marathon-status is-{{item.posterStatus}}">
+              <view class="home-marathon-status-dot"></view>
+              <text>{{item.posterStatusLabel}}</text>
+            </view>
+            <view class="home-marathon-time">
+              <text class="home-marathon-start">{{item.raceStartLabel ? '开跑 ' + item.raceStartLabel : '开跑时间待公布'}}</text>
+              <text class="home-marathon-countdown" wx:if="{{item.daysToStart > 0}}">还剩 <text class="home-marathon-days">{{item.daysToStart}}</text> 天</text>
+              <text class="home-marathon-countdown" wx:elif="{{item.daysToStart === 0}}">今天开跑</text>
+            </view>
+          </view>
+        </swiper-item>
+      </swiper>
+      <text class="home-marathon-counter" wx:if="{{marathonPosters.length > 1}}" aria-hidden="true">{{marathonSlideIndex + 1}} / {{marathonPosters.length}}</text>
+    </view>
+    <view class="home-marathon-empty" wx:else bindtap="toMarathon" role="button">{{marathonRecommendationLoading ? '推荐赛事加载中' : (marathonRecommendationError ? '推荐暂不可用，查看全部赛事' : '暂无推荐赛事，查看全部赛事')}}</view>
+    <text class="home-marathon-note is-error" wx:if="{{marathonRecommendationError}}" bindtap="loadMarathonRecommendations" role="button">推荐更新失败，点击重试</text>
+  </view>
+
   <view class="home-friends home-section">
     <view class="home-friends-heading">
       <view class="home-friends-head-left">
@@ -153,6 +181,10 @@
                 <view class="home-friend-identity">
                   <view class="home-friend-name-row">
                     <text class="home-friend-name">{{item.displayName || item.name || item.nick_name || '跑友'}}</text>
+                    <view class="home-friend-tags" wx:if="{{item.genderLabel || item.runTypeLabel}}">
+                      <view class="home-friend-tag {{item.genderType === 'female' ? 'is-female' : 'is-male'}}" wx:if="{{item.genderLabel}}">{{item.genderLabel}}</view>
+                      <view class="home-friend-tag {{item.runTypeClass === 'group' ? 'is-group' : 'is-daily'}}" wx:if="{{item.runTypeLabel}}">{{item.runTypeLabel}}</view>
+                    </view>
                   </view>
                   <text class="home-friend-date">{{item.displayDate || '今日打卡'}}</text>
                 </view>
@@ -172,8 +204,8 @@
               </view>
             </view>
           </view>
-          <view class="home-friend-badge" wx:if="{{item.isCurrentMonth}}">本月打卡 {{item.monthCheckInTimes || 1}} 次</view>
-          <view class="home-friend-badge" wx:else>{{item.yearBadgeText || '今年跑了 — km'}}</view>
+          <view class="home-friend-badge" wx:if="{{item.isCurrentMonth}}"><text class="home-friend-badge-text">本月打卡 {{item.monthCheckInTimes || 1}} 次</text></view>
+          <view class="home-friend-badge" wx:else><text class="home-friend-badge-text">{{item.yearBadgeText || '今年跑了 — km'}}</text></view>
           <view class="home-friend-proof-wrap" wx:if="{{item.sport_img}}">
             <image class="home-friend-proof-img" src="{{item.sport_img}}" mode="aspectFill"></image>
             <view class="home-friend-proof-tag">轨迹凭证</view>

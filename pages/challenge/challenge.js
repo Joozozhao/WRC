@@ -96,6 +96,7 @@ Page({
   onShow: function(){
     playPageMotion(this)
     wx.hideTabBar();
+    app.editTabbar();
     this.initLimit()
     this.initChallenge()
   },

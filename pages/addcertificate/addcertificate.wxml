@@ -1,0 +1,157 @@
+<site-header show-back="{{true}}" back-url="/pages/results/results"></site-header>
+<view class="record-page">
+  <view class="record-hero">
+    <text class="record-eyebrow">WRC · MARATHON CERTIFICATE</text>
+    <text class="record-title">记录这一场<text class="record-title-break">完赛证书。</text></text>
+    <view class="record-title-line"></view>
+    <text class="record-subtitle">上传成绩证书后，请核对赛事信息和完赛成绩。</text>
+  </view>
+
+  <view class="record-guest" wx:if="{{userId <= 0}}">
+    <text class="record-guest-title">先登录，再添加成绩证书</text>
+    <text class="record-guest-copy">登录后可上传成绩证书并保存赛事档案。</text>
+    <button class="record-action" bindtap="goLogin">前往登录 →</button>
+  </view>
+
+  <form wx:else bindsubmit="submit" class="record-form">
+    <view class="record-section-label">01 / 成绩证书 <text class="record-section-require">必填</text></view>
+    <view class="record-upload" wx:if="{{!localFilePath}}" bindtap="uploadAction" role="button" aria-label="上传成绩证书图片">
+      <text class="record-upload-symbol">＋</text>
+      <text class="record-upload-title">上传成绩证书</text>
+      <text class="record-upload-copy">支持相册或拍摄。有识别结果时会自动回填。</text>
+    </view>
+    <view class="record-preview" wx:else>
+      <scroll-view class="record-preview-scroll" scroll-y="true" show-scrollbar="{{false}}">
+        <image class="record-preview-image" src="{{imagePreview}}" mode="widthFix" data-source="{{imagePreview}}" binderror="onPreviewError" bindtap="uploadAction"></image>
+      </scroll-view>
+      <view class="record-preview-actions">
+        <text bindtap="uploadAction">重新选择</text>
+        <text catchtap="deleteImage">移除图片</text>
+      </view>
+    </view>
+    <view class="record-note" wx:if="{{uploadHint}}">{{uploadHint}}</view>
+
+    <view class="record-section-label">02 / 打卡截图与赛场美照 <text class="record-section-require">选填</text></view>
+    <view class="cert-extra-grid">
+      <view class="cert-extra-card {{checkinLocalPath ? 'is-filled' : ''}}">
+        <view wx:if="{{!checkinLocalPath}}" class="cert-extra-empty" data-type="checkin" bindtap="chooseExtraPhoto" role="button" aria-label="上传跑步打卡截图">
+          <text class="cert-extra-plus">＋</text>
+          <text class="cert-extra-title">跑步打卡截图</text>
+          <text class="cert-extra-sub">轨迹或运动手表图</text>
+        </view>
+        <block wx:else>
+          <image class="cert-extra-thumb" src="{{checkinLocalPath}}" mode="aspectFill" data-type="checkin" bindtap="previewExtraPhoto"></image>
+          <view class="cert-extra-badge">打卡截图</view>
+          <view class="cert-extra-actions">
+            <text data-type="checkin" bindtap="chooseExtraPhoto">更换</text>
+            <text data-type="checkin" catchtap="removeExtraPhoto">移除</text>
+          </view>
+        </block>
+      </view>
+      <view class="cert-extra-card {{portraitLocalPath ? 'is-filled' : ''}}">
+        <view wx:if="{{!portraitLocalPath}}" class="cert-extra-empty" data-type="portrait" bindtap="chooseExtraPhoto" role="button" aria-label="上传赛场美照">
+          <text class="cert-extra-plus">＋</text>
+          <text class="cert-extra-title">赛场美照</text>
+          <text class="cert-extra-sub">选填 · 冲线或奖牌照</text>
+        </view>
+        <block wx:else>
+          <image class="cert-extra-thumb" src="{{portraitLocalPath}}" mode="aspectFill" data-type="portrait" bindtap="previewExtraPhoto"></image>
+          <view class="cert-extra-badge">赛场美照</view>
+          <view class="cert-extra-actions">
+            <text data-type="portrait" bindtap="chooseExtraPhoto">更换</text>
+            <text data-type="portrait" catchtap="removeExtraPhoto">移除</text>
+          </view>
+        </block>
+      </view>
+    </view>
+
+    <view class="record-section-label">03 / 赛事信息 <text class="record-section-require">必填</text></view>
+    <view class="record-fields">
+      <view class="record-row">
+        <text class="record-field-name">赛事名称</text>
+        <input class="record-input" type="text" name="marathon_name" value="{{marathonName}}" data-field="marathonName" bindinput="onFieldInput" placeholder="例如 2025日照马拉松" placeholder-class="record-placeholder"></input>
+      </view>
+      <view class="record-row record-row-chips">
+        <text class="record-field-name">参赛项目</text>
+        <view class="cert-chip-group">
+          <view wx:for="{{projectOptions}}" wx:key="value"
+                class="cert-chip {{projectType === item.value ? 'is-active' : ''}}"
+                data-value="{{item.value}}"
+                bindtap="selectProject"
+                role="button">{{item.label}}</view>
+        </view>
+      </view>
+      <view class="record-row" wx:if="{{projectType === '其他项目'}}">
+        <text class="record-field-name">项目名称</text>
+        <input class="record-input" type="text" name="custom_project" value="{{customProject}}" data-field="customProject" bindinput="onFieldInput" placeholder="例如 10公里 / 欢乐跑" placeholder-class="record-placeholder"></input>
+      </view>
+      <view class="record-row">
+        <view><text class="record-field-name">赛事认证</text><text class="record-field-hint">选填</text></view>
+        <input class="record-input" type="text" name="events_type" value="{{eventsType}}" data-field="eventsType" bindinput="onFieldInput" placeholder="例如 中国田协A1类赛事" placeholder-class="record-placeholder"></input>
+      </view>
+      <view class="record-row record-row-datetime">
+        <text class="record-field-name">比赛日期</text>
+        <view class="record-datetime-group">
+          <picker class="record-datetime-picker" mode="date" value="{{playingTime}}" bindchange="onPlayingTimeChange">
+            <view class="record-picker-chip" hover-class="record-chip-active">
+              <view class="record-cal-icon">
+                <view class="record-cal-top"></view>
+                <view class="record-cal-dot"></view>
+              </view>
+              <text class="record-chip-text">{{playingTime || '选择比赛日期'}}</text>
+              <text class="record-chip-arrow">▾</text>
+            </view>
+          </picker>
+        </view>
+      </view>
+    </view>
+
+    <view class="record-section-label">04 / 完赛成绩 <text class="record-section-require">至少填一项</text></view>
+    <view class="record-fields">
+      <view class="record-row record-row-datetime">
+        <view class="record-field-label"><text class="record-field-name">净计时</text><text class="record-field-hint">芯片成绩</text></view>
+        <view class="record-datetime-group">
+          <picker class="record-datetime-picker" mode="multiSelector" range="{{scorePickerRange}}" value="{{accurateScorePickerValue}}" bindchange="onAccurateScoreChange">
+            <view class="record-picker-chip" hover-class="record-chip-active">
+              <view class="record-clock-icon">
+                <view class="record-clock-hand-h"></view>
+                <view class="record-clock-hand-m"></view>
+              </view>
+              <text class="record-chip-text {{accurateScore ? '' : 'is-placeholder'}}">{{accurateScore || '选择净计时'}}</text>
+              <text class="record-chip-arrow">▾</text>
+            </view>
+          </picker>
+          <view wx:if="{{accurateScore}}" class="record-chip-clear" hover-class="record-chip-active" catchtap="clearAccurateScore" role="button" aria-label="清空净计时">×</view>
+        </view>
+      </view>
+      <view class="record-row record-row-datetime">
+        <view class="record-field-label"><text class="record-field-name">枪声计时</text><text class="record-field-hint">选填</text></view>
+        <view class="record-datetime-group">
+          <picker class="record-datetime-picker" mode="multiSelector" range="{{scorePickerRange}}" value="{{gunshotScorePickerValue}}" bindchange="onGunshotScoreChange">
+            <view class="record-picker-chip" hover-class="record-chip-active">
+              <view class="record-clock-icon">
+                <view class="record-clock-hand-h"></view>
+                <view class="record-clock-hand-m"></view>
+              </view>
+              <text class="record-chip-text {{gunshotScore ? '' : 'is-placeholder'}}">{{gunshotScore || '选择枪声计时'}}</text>
+              <text class="record-chip-arrow">▾</text>
+            </view>
+          </picker>
+          <view wx:if="{{gunshotScore}}" class="record-chip-clear" hover-class="record-chip-active" catchtap="clearGunshotScore" role="button" aria-label="清空枪声计时">×</view>
+        </view>
+      </view>
+      <view class="record-row record-row-chips">
+        <text class="record-field-name">PB 个人最佳</text>
+        <view class="cert-chip-group">
+          <view class="cert-chip {{!isPb ? 'is-active' : ''}}" data-pb="0" bindtap="togglePb" role="button">否</view>
+          <view class="cert-chip {{isPb ? 'is-pb-active' : ''}}" data-pb="1" bindtap="togglePb" role="button">★ 是 PB</view>
+        </view>
+      </view>
+    </view>
+
+    <view class="record-note">请核对赛事和成绩。保存后可在本机的「我的马历」查看。</view>
+    <view class="record-submit">
+      <button class="record-action {{saving || uploading ? 'is-disabled' : ''}}" form-type="submit" disabled="{{saving || uploading}}">{{saving ? '保存中…' : '保存成绩证书 →'}}</button>
+    </view>
+  </form>
+</view>

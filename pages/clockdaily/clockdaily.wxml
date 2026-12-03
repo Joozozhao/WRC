@@ -45,19 +45,36 @@
         <text class="record-field-name">热量</text>
         <input class="record-input" type="digit" value="{{energy}}" name="energy" placeholder="消耗的千卡" placeholder-class="record-placeholder"></input>
       </view>
-      <view class="record-row">
+      <view class="record-row record-row-datetime">
         <text class="record-field-name">运动时间</text>
-        <input class="record-input" type="text" value="{{date}}" name="date" placeholder="例如 2026-09-30 07:30" placeholder-class="record-placeholder"></input>
+        <view class="record-datetime-group">
+          <picker class="record-datetime-picker" mode="date" value="{{sportDate}}" bindchange="onSportDateChange">
+            <view class="record-picker-chip" hover-class="record-chip-active">
+              <view class="record-cal-icon">
+                <view class="record-cal-top"></view>
+                <view class="record-cal-dot"></view>
+              </view>
+              <text class="record-chip-text">{{sportDate || '选择日期'}}</text>
+              <text class="record-chip-arrow">▾</text>
+            </view>
+          </picker>
+          <picker class="record-datetime-picker" mode="time" value="{{sportTimePart}}" bindchange="onSportTimeChange">
+            <view class="record-picker-chip record-picker-chip-time" hover-class="record-chip-active">
+              <text class="record-chip-text">{{sportTimePart || '选择时间'}}</text>
+              <text class="record-chip-arrow">▾</text>
+            </view>
+          </picker>
+        </view>
       </view>
     </view>
     <view class="record-note">请核对截图识别结果，再保存这次跑步。</view>
     <view class="record-submit"><button class="record-action {{disable ? 'is-disabled' : ''}}" form-type="submit" disabled="{{disable}}">{{disable ? '已记录' : '保存这次跑步 →'}}</button></view>
   </form>
-  <picker
+  <speed-picker
     isShowPicker="{{isShow_03}}"
     bindsure="sureCallBack_03"
     bindcancle="cancleCallBack_03"
     scrollType="normal"
     listData="{{timeArray}}">
-  </picker>
+  </speed-picker>
 </view>

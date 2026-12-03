@@ -2,10 +2,34 @@
 const util = require("../../utils/util.js");
 const heatmap = require("../../utils/recent-run-heatmap.js");
 const participation = require("../../utils/participation-timeline.js");
+const archive = require("../../utils/marathon-records.js");
+const proof = require("../../utils/marathon-proof.js");
 const { toDisplayMemberLevel } = require('../../utils/member-level.js');
 const { getRegionLabel } = require('../../utils/profile-badges.js');
 const app = getApp();
 const playPageMotion = require('../../utils/page-motion.js')
+
+function buildWeekSparkBars(days) {
+  var list = Array.isArray(days) ? days.slice(0, 7) : [];
+  var totals = [];
+  var maxVal = 0;
+  for (var i = 0; i < 7; i += 1) {
+    var item = list[i];
+    var val = item ? Number(item.sport_total) || 0 : 0;
+    if (val < 0 || !Number.isFinite(val)) val = 0;
+    totals.push(val);
+    if (val > maxVal) maxVal = val;
+  }
+  return totals.map(function(val) {
+    if (val > 0) {
+      return {
+        active: true,
+        height: maxVal > 0 ? Math.round(18 + (val / maxVal) * 28) : 24
+      };
+    }
+    return { active: false, height: 10 };
+  });
+}
 
 Page({
   /**
@@ -26,12 +50,15 @@ Page({
     totalDistance: 0,
     monthDistance: 0,
     weekDistance: "0.0",
+    weekRunDays: 0,
+    weekSparkBars: buildWeekSparkBars([]),
     weekLoaded: false,
     yearDistance: "0.0",
     yearLoaded: false,
+    currentMonthLabel: (new Date().getMonth() + 1) + "月",
     statsLoaded: false,
     duty: "",
-    marathons: [],
+    heroShowcase: { mode: "", items: [] },
     totalChallenge: 0,
     totalActy: 0,
     activityList: [],
@@ -69,46 +96,10 @@ Page({
 
   openLogin: function() {
     var that = this;
-    wx.getUserProfile({
-      desc: "用于完善跑者会员资料",
-      success: function(infoRes) {
-        var wxUser = infoRes.userInfo || {};
-        wx.login({
-          success: function(loginRes) {
-            if (!loginRes.code) {
-              wx.showToast({ title: "登录失败", icon: "none" });
-              return;
-            }
-            util.request("user/wxlogin", "POST", { code: loginRes.code }, "登录中...", function(res) {
-              if (res.data && res.data.success && res.data.data) {
-                app.globalData.userId = res.data.data.id;
-                app.globalData.openId = res.data.data.open_id;
-                wx.setStorageSync("userId", res.data.data.id);
-                wx.setStorageSync("openId", res.data.data.open_id);
-                that.myLogin(res.data.data.id);
-              } else {
-                util.request("user/wxregister", "POST", {
-                  code: loginRes.code,
-                  nickName: wxUser.nickName || "",
-                  header_url: wxUser.avatarUrl || "",
-                  gender: wxUser.gender || 1
-                }, "注册中...", function(regRes) {
-                  if (regRes.data && regRes.data.success && regRes.data.data) {
-                    var newId = regRes.data.data.id || regRes.data.data.userId;
-                    app.globalData.userId = newId;
-                    wx.setStorageSync("userId", newId);
-                    that.myLogin(newId);
-                  } else {
-                    wx.showToast({ title: "登录或注册失败", icon: "none" });
-                  }
-                });
-              }
-            });
-          }
-        });
-      },
-      fail: function() {
-        wx.showToast({ title: "已取消登录", icon: "none" });
+    util.performLogin({
+      app: app,
+      onSuccess: function(auth) {
+        that.myLogin(auth.userId);
       }
     });
   },
@@ -192,6 +183,14 @@ Page({
     wx.navigateTo({ url: "../manage/manage" });
   },
 
+  toPrivacy: function() {
+    wx.navigateTo({ url: "../privacy/privacy" });
+  },
+
+  toMarathon: function() {
+    wx.navigateTo({ url: "../marathon/marathon" });
+  },
+
   getWeekRuns: function(userId) {
     var that = this;
     if (!userId || userId <= 0) return;
@@ -208,17 +207,23 @@ Page({
         });
         that.setData({
           weekDistance: (Math.round(total * 10) / 10).toFixed(1),
+          weekRunDays: runCount,
+          weekSparkBars: buildWeekSparkBars(days),
           weekLoaded: true
         });
       } else {
         that.setData({
           weekDistance: "0.0",
+          weekRunDays: 0,
+          weekSparkBars: buildWeekSparkBars([]),
           weekLoaded: true
         });
       }
     }, function() {
       that.setData({
         weekDistance: "0.0",
+        weekRunDays: 0,
+        weekSparkBars: buildWeekSparkBars([]),
         weekLoaded: true
       });
     });
@@ -282,20 +287,193 @@ Page({
     });
   },
 
-  initMarathon: function(userId) {
-    var that = this;
-    if (!userId || userId <= 0) return;
-    util.request("user/marathonpb", "POST", { userId: userId }, "", function(res) {
-      if (res.data && res.data.success) {
-        that.setData({ marathons: res.data.data || [] });
+  initMarathon: async function(userId) {
+    if (!(userId > 0)) return;
+    const version = (this._marathonRequestVersion || 0) + 1;
+    this._marathonRequestVersion = version;
+    const isCurrent = () => version === this._marathonRequestVersion && Number(userId) === Number(this.data.userId);
+    const showProfileShowcase = records => {
+      const merged = archive.mergeArchiveWithLocal(records, archive.getLocalRecords(userId));
+      const images = proof.getImages(app, userId);
+      this.setData({ heroShowcase: archive.buildProfileHeroShowcase(merged, images) });
+    };
+    const cached = this._marathonArchive && this._marathonArchive.userId === Number(userId) ? this._marathonArchive.records : [];
+    showProfileShowcase(cached);
+
+    try {
+      let records = [];
+      for (let page = 1; ; page += 1) {
+        const entries = await archive.loadArchivePage(util.request, userId, page);
+        if (!isCurrent()) return;
+        const next = archive.mergeRecords(records, entries);
+        if (entries.length >= archive.ARCHIVE_PAGE_SIZE && next.length === records.length) {
+          throw new Error("赛事分页重复");
+        }
+        records = next;
+        if (entries.length < archive.ARCHIVE_PAGE_SIZE) break;
       }
+      this._marathonArchive = { userId: Number(userId), records };
+      showProfileShowcase(records);
+    } catch (error) {
+      // 成绩暂不可用时保留缓存。「我的证书」可单独加载完整记录。
+    }
+  },
+
+  openCertificateViewer: function(urls, current, context) {
+    const validUrls = (Array.isArray(urls) ? urls : [urls]).filter(item => !!item);
+    if (!validUrls.length) return;
+    const target = current && validUrls.includes(current) ? current : validUrls[0];
+    const viewer = typeof this.selectComponent === 'function' ? this.selectComponent('#imageViewer') : null;
+    if (viewer && typeof viewer.open === 'function') {
+      viewer.open(validUrls, target, {
+        mode: 'card',
+        title: '成绩证书',
+        subtitle: 'RACE CERTIFICATE',
+        heightScale: 0.8,
+        tip: '长按保存成绩证书到相册',
+        actions: [
+          { key: 'remove', label: '移除证书', variant: 'danger' },
+          { key: 'update', label: '更新证书', variant: 'primary' }
+        ],
+        context: context || {}
+      });
+      return;
+    }
+    if (validUrls.length > 1 && typeof wx.previewImage === 'function') {
+      wx.previewImage({ current: target, urls: validUrls, showmenu: true });
+      return;
+    }
+    proof.previewImage(target);
+  },
+
+  openHeroShowcaseItem: function(event) {
+    const { userId, heroShowcase } = this.data;
+    const key = event && event.currentTarget && event.currentTarget.dataset && event.currentTarget.dataset.proofKey;
+    const items = (heroShowcase && Array.isArray(heroShowcase.items)) ? heroShowcase.items : [];
+    const tapped = items.find(item => item && item.proofKey === key);
+    if (!key || !tapped || !proof.isOwner(app, userId)) return;
+    const tappedImage = tapped.proofImage;
+    if (!tappedImage) {
+      this.navigateWithParams(event);
+      return;
+    }
+    const withImage = items
+      .map(item => ({
+        proofKey: item.proofKey,
+        image: item.proofImage
+      }))
+      .filter(entry => !!entry.image);
+    const urls = withImage.map(entry => entry.image);
+    const proofKeys = withImage.map(entry => entry.proofKey);
+    this.openCertificateViewer(urls, tappedImage, {
+      proofKey: key,
+      proofKeys
     });
   },
 
-  navigateWithParams: function() {
-    var userId = this.data.userId;
+  refreshHeroShowcase: function() {
+    const userId = this.data.userId;
+    if (!(userId > 0)) return;
+    const images = proof.getImages(app, userId);
+    if (this._marathonArchive && this._marathonArchive.userId === Number(userId)) {
+      const records = archive.mergeArchiveWithLocal(this._marathonArchive.records, archive.getLocalRecords(userId));
+      this.setData({ heroShowcase: archive.buildProfileHeroShowcase(records, images) });
+      return;
+    }
+    const prevShowcase = this.data.heroShowcase || { mode: "", items: [] };
+    let nextShowcase = prevShowcase;
+    if (prevShowcase.mode === 'pb') {
+      nextShowcase = {
+        mode: 'pb',
+        items: (prevShowcase.items || []).map(item => {
+          const nextImage = images[item.proofKey] || '';
+          return Object.assign({}, item, { proofImage: nextImage, hasProof: !!nextImage });
+        })
+      };
+    } else if (prevShowcase.mode === 'certificates') {
+      const remaining = (prevShowcase.items || [])
+        .map(item => {
+          const nextImage = images[item.proofKey] || '';
+          return nextImage ? Object.assign({}, item, { proofImage: nextImage }) : null;
+        })
+        .filter(item => !!item);
+      if (remaining.length === 0) {
+        nextShowcase = { mode: '', items: [] };
+      } else if (remaining.length === 1) {
+        nextShowcase = {
+          mode: 'certificates',
+          items: [Object.assign({}, remaining[0], { slot: 'solo' })]
+        };
+      } else {
+        nextShowcase = {
+          mode: 'certificates',
+          items: [
+            Object.assign({}, remaining[0], { slot: 'back' }),
+            Object.assign({}, remaining[1], { slot: 'front' })
+          ]
+        };
+      }
+    }
+    this.setData({ heroShowcase: nextShowcase });
+  },
+
+  onViewerAction: async function(event) {
+    const detail = (event && event.detail) || {};
+    const ctx = detail.context || {};
+    const key = (Array.isArray(ctx.proofKeys) && ctx.proofKeys[detail.currentIndex]) || ctx.proofKey;
+    const userId = this.data.userId;
+    if (!key || !proof.isOwner(app, userId) || this._certificateBusy) return;
+
+    if (detail.key === 'remove') {
+      if (!proof.getImages(app, userId)[key]) return;
+      wx.showModal({
+        title: '从本机移除截图',
+        content: '移除这张截图的本机缓存？',
+        confirmText: '移除',
+        success: result => {
+          if (!result.confirm || this._disposed || this._certificateBusy || !proof.isOwner(app, userId)) return;
+          try {
+            proof.removeImage(app, userId, key);
+            this.refreshHeroShowcase();
+            const viewer = typeof this.selectComponent === 'function' ? this.selectComponent('#imageViewer') : null;
+            if (viewer && typeof viewer.close === 'function') viewer.close();
+          } catch (error) {
+            proof.reportImageError(error, '移除失败，请重试');
+          }
+        }
+      });
+      return;
+    }
+
+    if (detail.key === 'update') {
+      const inShowcase = this.data.heroShowcase.items.some(item => item.proofKey === key);
+      if (!inShowcase) return;
+      this._certificateBusy = key;
+      try {
+        const updated = await proof.addImage(app, userId, key, { request: util.request });
+        if (updated && !this._disposed && Number(userId) === Number(this.data.userId)) {
+          if (this._marathonArchive && this._marathonArchive.userId === Number(userId)) {
+            const image = proof.getImages(app, userId)[key];
+            this._marathonArchive.records = archive.replaceArchiveCertificate(this._marathonArchive.records, key, image);
+          }
+          this.refreshHeroShowcase();
+          proof.reportImageSaved(app, userId, key);
+          this.openHeroShowcaseItem({ currentTarget: { dataset: { proofKey: key } } });
+        }
+      } catch (error) {
+        if (!this._disposed) proof.reportImageError(error, '截图上传失败，请重试');
+      } finally {
+        this._certificateBusy = '';
+      }
+    }
+  },
+
+  navigateWithParams: function(event) {
+    const userId = this.data.userId;
     if (!userId || userId <= 0) return;
-    wx.navigateTo({ url: "../results/results?id=" + userId });
+    const key = event && event.currentTarget && event.currentTarget.dataset && event.currentTarget.dataset.proofKey;
+    const record = key ? "&record=" + encodeURIComponent(key) : "";
+    wx.navigateTo({ url: "../results/results?id=" + userId + record });
   },
 
   // 参与记录的两个来源独立分页，切换账号或重新进入页面会作废旧回调。
@@ -497,10 +675,13 @@ Page({
   },
 
   onShow: function() {
+    this._disposed = false;
     playPageMotion(this)
     wx.hideTabBar();
+    app.editTabbar();
     var userId = wx.getStorageSync("userId") || app.globalData.userId || 0;
     if (userId !== this.data.userId) {
+      this._marathonArchive = null;
       this.setData({
         headerImg: "../../images/default.png",
         userName: "",
@@ -509,15 +690,17 @@ Page({
         energy: 0,
         monthDistance: 0,
         totalDistance: 0,
+        weekRunDays: 0,
+        weekSparkBars: buildWeekSparkBars([]),
         duty: "",
-        marathons: [],
+        heroShowcase: { mode: "", items: [] },
         activityList: [],
         activityList2: [],
         totalChallenge: 0,
         totalActy: 0
       });
     }
-    this.setData({ userId: userId, statsLoaded: false, weekLoaded: false, yearLoaded: false });
+    this.setData({ userId: userId, currentMonthLabel: (new Date().getMonth() + 1) + "月", statsLoaded: false, weekLoaded: false, yearLoaded: false });
     this.initHeatmapData(userId);
     this.initParticipationData(userId);
     if (userId > 0) {
@@ -532,11 +715,13 @@ Page({
   onHide: function() {},
 
   onUnload: function() {
+    this._disposed = true;
     if (this._participationController) this._participationController.dispose();
+    this._marathonRequestVersion = (this._marathonRequestVersion || 0) + 1;
   },
 
   myLogin: function(userId) {
-    this.setData({ userId: userId, statsLoaded: false, weekLoaded: false });
+    this.setData({ userId: userId, statsLoaded: false, weekLoaded: false, yearLoaded: false });
     this.initInfor(userId);
     this.getWeekRuns(userId);
     this.getYearDistance(userId);

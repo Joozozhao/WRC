@@ -21,7 +21,7 @@
     <view wx:else class="poster-state">
       <image class="poster-state-mark" src="/images/redesign/wrc-mark.png" mode="aspectFit"></image>
       <text wx:if="{{status === 'loading' || status === 'rendering'}}">正在生成你的运动月报…</text>
-      <text wx:elif="{{status === 'guest'}}">登录后生成你的运动月报</text>
+      <text wx:elif="{{status === 'guest'}}" bindtap="goLogin">登录后生成你的运动月报</text>
       <text wx:elif="{{status === 'empty'}}">{{monthLabel}}还没有跑步打卡记录</text>
       <view wx:else class="poster-retry" bindtap="retry">{{errorMessage || '生成失败'}}，点击重试 →</view>
     </view>

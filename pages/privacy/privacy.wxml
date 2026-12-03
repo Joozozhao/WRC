@@ -1,0 +1,153 @@
+<site-header show-back="{{true}}" back-url="/pages/mydata/mydata"></site-header>
+<!--pages/privacy/privacy.wxml-->
+<view class="privacy-page {{pageMotion ? 'page-enter-motion' : ''}}">
+  <!-- 顶部标题区 -->
+  <view class="privacy-hero">
+    <text class="privacy-eyebrow">WRC · PRIVACY &amp; TERMS</text>
+    <text class="privacy-title">微网跑团 WRC 隐私协议</text>
+    <view class="privacy-title-line"></view>
+    <text class="privacy-intro">欢迎加入微网跑团（WRC）。为保障跑团规范运营、维护全体跑友合法权益与数据安全，请您在登录、打卡及参与活动前仔细阅读本协议。</text>
+    <view class="privacy-meta-row">
+      <view class="privacy-meta-pill">生效状态：长期有效</view>
+      <view class="privacy-meta-pill">适用对象：全体登录及打卡用户</view>
+    </view>
+  </view>
+
+  <!-- 核心条款概要卡片 -->
+  <view class="privacy-core-card">
+    <view class="privacy-core-head">
+      <text>核心条款概要</text>
+      <text class="privacy-core-en">CORE REQUIREMENTS</text>
+    </view>
+    <view class="privacy-core-accent"></view>
+    <view class="privacy-core-list">
+      <view class="privacy-core-item">
+        <view class="privacy-core-dot"></view>
+        <view class="privacy-core-body">
+          <text class="privacy-core-label">登录与打卡即代表遵守</text>
+          <text class="privacy-core-desc">凡授权登录本小程序、完善个人资料、提交跑步打卡或报名参加活动，即视为您已充分阅读、理解并无条件同意遵守本协议全部核心要求。</text>
+        </view>
+      </view>
+      <view class="privacy-core-item">
+        <view class="privacy-core-dot"></view>
+        <view class="privacy-core-body">
+          <text class="privacy-core-label">管理人员数据清理权限</text>
+          <text class="privacy-core-desc">跑团管理人员有权限对所有登录人员的数据（含账号资料、打卡记录、积分、小花、挑战及活动记录等）进行审核、修正与清理。</text>
+        </view>
+      </view>
+      <view class="privacy-core-item">
+        <view class="privacy-core-dot"></view>
+        <view class="privacy-core-body">
+          <text class="privacy-core-label">活动奖励最终解释权</text>
+          <text class="privacy-core-desc">跑团管理人员对小程序内所有日常打卡、团跑、挑战赛、积分小花核算及所有活动奖励享有最终解释权。</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 01 / 协议生效与遵守约定 -->
+  <view class="privacy-section">
+    <view class="privacy-section-head">
+      <text class="privacy-section-title">01 / 协议生效与遵守约定</text>
+      <text class="privacy-section-note">登录、打卡即代表遵守</text>
+    </view>
+    <view class="privacy-card">
+      <view class="privacy-clause">
+        <text class="privacy-clause-title">1.1 登录与使用即视为同意</text>
+        <text class="privacy-clause-text">当您点击“登录”、授权微信账号信息、提交日常跑步打卡、参与团跑报名、加入月度/专项挑战或进行积分与小花兑换时，即代表您已阅读并同意受本协议及跑团各项管理规定的约束。</text>
+      </view>
+      <view class="privacy-clause">
+        <text class="privacy-clause-title">1.2 持续遵守与停止使用</text>
+        <text class="privacy-clause-text">若您不同意本协议中的任何条款或核心要求，请立即停止登录、打卡或使用本小程序的相关功能；继续使用即视为持续同意并遵守本协议。</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 02 / 数据管理与清理权限 -->
+  <view class="privacy-section">
+    <view class="privacy-section-head">
+      <text class="privacy-section-title">02 / 数据管理与清理权限</text>
+      <text class="privacy-section-note">管理员核心权限</text>
+    </view>
+    <view class="privacy-card">
+      <view class="privacy-clause">
+        <text class="privacy-clause-title">2.1 全量数据管理权限</text>
+        <text class="privacy-clause-text">微网跑团（WRC）管理人员有权限对所有登录本小程序的人员数据进行日常维护、合规核验、归档及清理，涵盖但不限于个人资料、打卡记录、跑量统计、积分明细、小花记录、赛事成绩及活动报名记录。</text>
+      </view>
+      <view class="privacy-clause">
+        <text class="privacy-clause-title">2.2 违规与异常数据清理</text>
+        <text class="privacy-clause-text">针对虚假打卡、盗用他人轨迹/截图、配速或里程数据异常、重复打卡或违反跑团纪律的行为，管理人员有权直接驳回、删除相关记录，并扣减或清零对应的积分、小花及活动成绩。</text>
+      </view>
+      <view class="privacy-clause">
+        <text class="privacy-clause-title">2.3 非团员及不活跃数据清理</text>
+        <text class="privacy-clause-text">针对非微网跑团正式成员误登、已退团人员、长期未活跃/未打卡账号或冗余测试数据，管理人员有权定期或不定期清理、重置或注销其账号及关联数据，无需另行单独通知。</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 03 / 活动奖励与最终解释权 -->
+  <view class="privacy-section">
+    <view class="privacy-section-head">
+      <text class="privacy-section-title">03 / 活动奖励与最终解释权</text>
+      <text class="privacy-section-note">奖励核心规则</text>
+    </view>
+    <view class="privacy-card">
+      <view class="privacy-clause">
+        <text class="privacy-clause-title">3.1 激励性质说明</text>
+        <text class="privacy-clause-text">本小程序内的积分、小花、榜单名次、挑战达标奖品、团跑福利及抽奖礼品等，均属于微网跑团内部自发组织的公益性运动激励机制，不构成商业买卖合同或法定兑付义务。</text>
+      </view>
+      <view class="privacy-clause">
+        <text class="privacy-clause-title">3.2 奖励审核与调整</text>
+        <text class="privacy-clause-text">管理人员有权根据活动预算、奖品库存、跑友实际出勤率及打卡真实性，对活动规则、达标门槛、积分/小花换算标准、奖品内容及发放方式进行审核与调整；如发现违规行为，有权取消其获奖或兑换资格。</text>
+      </view>
+      <view class="privacy-clause">
+        <text class="privacy-clause-title">3.3 最终解释权</text>
+        <text class="privacy-clause-text">微网跑团（WRC）管理人员对所有线上线下活动规则、打卡有效性判定、数据清理标准以及所有活动奖励的评定、兑换与发放享有最终解释权。</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 04 / 个人信息收集与隐私保护 -->
+  <view class="privacy-section">
+    <view class="privacy-section-head">
+      <text class="privacy-section-title">04 / 个人信息收集与隐私保护</text>
+      <text class="privacy-section-note">信息用途与保密</text>
+    </view>
+    <view class="privacy-card">
+      <view class="privacy-clause">
+        <text class="privacy-clause-title">4.1 信息收集范围</text>
+        <text class="privacy-clause-text">为提供跑量记录、活动组织、赛事保险购买及团服/奖品发放服务，小程序会在您授权或主动填写时收集微信昵称、头像、真实姓名、性别、手机号、身份证号（仅用于赛事报名与保险）、常跑地区、运动轨迹截图及尺码信息。</text>
+      </view>
+      <view class="privacy-clause">
+        <text class="privacy-clause-title">4.2 信息使用与保密</text>
+        <text class="privacy-clause-text">您的个人敏感信息仅限跑团内部运营管理及活动组织使用。除法律法规要求或经您明确授权外，跑团不会向无关第三方出售或非法提供您的个人隐私信息。</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 05 / 运动安全与免责声明 -->
+  <view class="privacy-section">
+    <view class="privacy-section-head">
+      <text class="privacy-section-title">05 / 运动安全与免责声明</text>
+      <text class="privacy-section-note">安全第一责任</text>
+    </view>
+    <view class="privacy-card">
+      <view class="privacy-clause">
+        <text class="privacy-clause-title">5.1 自主评估与安全自律</text>
+        <text class="privacy-clause-text">跑步属于具有一定体能负荷的运动，所有登录及打卡跑友应根据自身健康状况量力而行，自觉遵守交通规则与户外安全规范，对自身运动安全承担第一责任。</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 底部确认区 -->
+  <view class="privacy-footer">
+    <text class="privacy-footer-tip">登录、打卡即代表您已完整阅读并遵守以上所有核心要求</text>
+    <view
+      class="privacy-confirm-btn"
+      bindtap="goBack"
+      hover-class="privacy-touch"
+      role="button"
+      aria-label="我已阅读并知晓，返回上一页"
+    >我已阅读并知晓</view>
+  </view>
+</view>

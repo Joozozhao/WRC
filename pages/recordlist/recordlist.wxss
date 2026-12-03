@@ -170,10 +170,16 @@ page {
   text-overflow: ellipsis;
 }
 .runner-tag {
-  padding: 4rpx 14rpx;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8rpx;
   border-radius: 20rpx;
   font-size: 19rpx;
   font-weight: 700;
+  line-height: 1;
+  text-align: center;
+  box-sizing: border-box;
   white-space: nowrap;
 }
 .tag-area {
@@ -194,10 +200,16 @@ page {
   color: #88958e;
 }
 .record-status-pill {
-  padding: 8rpx 20rpx;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8rpx;
   border-radius: 24rpx;
   font-size: 21rpx;
   font-weight: 750;
+  line-height: 1;
+  text-align: center;
+  box-sizing: border-box;
   flex: none;
 }
 .record-status-pill.is-passed {

@@ -126,6 +126,16 @@ Page({
     }
   },
 
+  goLogin: function () {
+    util.performLogin({
+      app: app,
+      onSuccess: (auth) => {
+        this.setData({ userId: auth.userId, isLoggedIn: true })
+        this.getPoint(auth.userId)
+      }
+    })
+  },
+
   onReachBottom: function () {
     if (this.data.listState === 'ready' && this.data.hasMore) this.getPrize(false)
   }

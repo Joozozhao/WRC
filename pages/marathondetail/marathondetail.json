@@ -1,0 +1,9 @@
+{
+  "usingComponents": {
+    "site-header": "/components/site-header/site-header",
+    "image-viewer": "/components/image-viewer/image-viewer"
+  },
+  "navigationStyle": "custom",
+  "navigationBarTitleText": "赛事详情",
+  "backgroundColor": "#fbfcf9"
+}

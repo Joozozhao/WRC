@@ -1,19 +1,29 @@
 <view wx:if="{{visible}}" class="image-viewer {{mode === 'card' ? 'image-viewer--card' : ''}}" catchtouchmove="preventTouchMove" catchtap="close">
   <block wx:if="{{mode === 'card'}}">
-    <view class="viewer-card" catchtap="preventTouchMove">
+    <view class="viewer-card {{actions.length >= 3 ? 'is-compact-actions' : ''}}" catchtap="preventTouchMove">
       <view class="viewer-card-head">
         <view class="viewer-card-title-wrap">
           <text class="viewer-card-title">{{title || '轨迹凭证'}}</text>
-          <text class="viewer-card-sub">TRACK PROOF</text>
+          <text class="viewer-card-sub">{{subtitle || 'TRACK PROOF'}}</text>
         </view>
         <view class="viewer-card-close" bindtap="close" role="button" aria-label="关闭">
           <view class="viewer-card-close-x"></view>
           <view class="viewer-card-close-y"></view>
         </view>
       </view>
+      <view wx:if="{{slides.length > 1}}" class="viewer-card-tabs" role="tablist">
+        <view wx:for="{{slides}}" wx:key="index"
+              class="viewer-card-tab {{currentIndex === index ? 'is-active' : ''}}"
+              data-index="{{index}}"
+              bindtap="onTabTap"
+              role="tab"
+              aria-selected="{{currentIndex === index}}">
+          <text>{{item.label || item.title}}</text>
+        </view>
+      </view>
       <view class="viewer-card-body" style="{{bodyHeightStyle}}">
         <swiper wx:if="{{urls.length > 1}}" class="viewer-card-swiper" current="{{currentIndex}}" duration="220" bindchange="onSwiperChange">
-          <swiper-item wx:for="{{urls}}" wx:key="*this" class="viewer-card-slide">
+          <swiper-item wx:for="{{urls}}" wx:key="index" class="viewer-card-slide">
             <scroll-view wx:if="{{bodyScroll}}" scroll-y class="viewer-card-scroll" enhanced show-scrollbar="{{false}}">
               <image class="viewer-card-image viewer-card-image--scroll" src="{{item}}" mode="widthFix" show-menu-by-longpress="true" bindload="onImageLoad" data-index="{{index}}"></image>
             </scroll-view>
@@ -26,7 +36,20 @@
         <image wx:else class="viewer-card-image" src="{{urls[currentIndex]}}" mode="widthFix" show-menu-by-longpress="true" bindload="onImageLoad" data-index="{{currentIndex}}"></image>
         <view wx:if="{{urls.length > 1}}" class="viewer-card-count">{{currentIndex + 1}}<text> / {{urls.length}}</text></view>
       </view>
-      <view class="viewer-card-tip">{{urls.length > 1 ? '左右滑动切换 · 长按可保存 · 点击空白处关闭' : '点击空白处或右上角关闭 · 长按可保存图片'}}</view>
+      <view wx:if="{{actions.length > 0}}" class="viewer-card-actions">
+        <view
+          wx:for="{{actions}}"
+          wx:key="key"
+          class="viewer-card-action-btn {{item.variant === 'primary' ? 'is-primary' : (item.variant === 'danger' ? 'is-danger' : '')}}"
+          data-action-key="{{item.key}}"
+          bindtap="onActionTap"
+          hover-class="viewer-card-action-hover"
+          role="button"
+          aria-label="{{item.label}}">
+          <text>{{item.label}}</text>
+        </view>
+      </view>
+      <view class="viewer-card-tip">{{tipText || (urls.length > 1 ? '左右滑动切换 · 长按可保存 · 点击空白处关闭' : '点击空白处或右上角关闭 · 长按可保存图片')}}</view>
     </view>
   </block>
   <block wx:else>

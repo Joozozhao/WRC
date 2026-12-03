@@ -52,12 +52,12 @@
           <view class="name-row">
             <text class="member-name" wx:if="{{item.name !== ''}}">{{item.name}}</text>
             <text class="member-name" wx:else>{{item.nick_name}}</text>
-            <text class="member-level-label" wx:if="{{item.levelLabel}}">{{item.levelLabel}}</text>
-            <text class="profile-badge profile-gender-badge" wx:if="{{item.genderLabel}}">{{item.genderLabel}}</text>
+            <view class="member-level-label" wx:if="{{item.levelLabel}}">{{item.levelLabel}}</view>
+            <view class="profile-badge profile-gender-badge" wx:if="{{item.genderLabel}}">{{item.genderLabel}}</view>
             <view class="profile-badge profile-region-badge" wx:if="{{item.regionLabel}}"><image class="profile-region-icon" src="/images/place.png" mode="aspectFit"></image><text>{{item.regionLabel}}</text></view>
-            <text class="duty-tag" wx:if="{{item.duty == '团长'}}">团长</text>
-            <text class="duty-tag" wx:if="{{item.duty == '管理员'}}">管理员</text>
-            <text class="duty-tag" wx:if="{{item.duty == '管理员,团长' || item.duty == '团长,管理员'}}">管理员/团长</text>
+            <view class="duty-tag" wx:if="{{item.duty == '团长'}}">团长</view>
+            <view class="duty-tag" wx:if="{{item.duty == '管理员'}}">管理员</view>
+            <view class="duty-tag" wx:if="{{item.duty == '管理员,团长' || item.duty == '团长,管理员'}}">管理员/团长</view>
           </view>
           <view class="member-id">ID {{item.id}}</view>
           <view class="member-stats">{{item.score}} 积分 · {{item.energy}} 小花儿 · 连续打卡 {{item.serial_day}} 天</view>

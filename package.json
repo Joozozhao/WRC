@@ -7,7 +7,7 @@
     "doc": "docs"
   },
   "scripts": {
-    "test": "node tests/home-month-summary.test.js && node tests/home-month-summary-page.test.js && node tests/recent-run-heatmap.test.js && node tests/mydata-heatmap-page.test.js && node --test tests/participation-timeline.test.js tests/mydata-participation-page.test.js tests/participation-component.test.js tests/challengedetail-lottery.test.js tests/othersdata-calendar.test.js tests/activitydetail-data-panel.test.js tests/group-run-cover.test.js tests/monthly-poster.test.js tests/monthly-poster-save.test.js"
+    "test": "node tests/home-month-summary.test.js && node tests/home-month-summary-page.test.js && node tests/recent-run-heatmap.test.js && node tests/mydata-heatmap-page.test.js && node --test tests/participation-timeline.test.js tests/mydata-participation-page.test.js tests/participation-component.test.js tests/challengedetail-lottery.test.js tests/othersdata-calendar.test.js tests/activitydetail-data-panel.test.js tests/group-run-cover.test.js tests/editactivity-photos.test.js tests/home-friend-badges.test.js tests/monthly-poster.test.js tests/monthly-poster-save.test.js tests/clockdaily-sport-time.test.js tests/memberdata-badges.test.js tests/ranking-tab-navigation.test.js tests/ranking-goal-forecast.test.js tests/monthly-ranking-likes.test.js tests/privacy-page.test.js tests/marathon-page.test.js tests/marathon-recommendations.test.js tests/marathon-proof.test.js tests/results-archive.test.js"
   },
   "keywords": [],
   "author": "",

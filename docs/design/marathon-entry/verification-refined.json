@@ -1,0 +1,125 @@
+{
+  "checks": [],
+  "runtimeExceptionCount": 0,
+  "consoleErrorCount": 0,
+  "state": "actual configured event data; no setData fixtures",
+  "viewport": {
+    "model": "iPhone 17",
+    "width": 402,
+    "height": 792,
+    "screenWidth": 402,
+    "screenHeight": 874,
+    "pixelRatio": 3
+  },
+  "metrics": [
+    {
+      "id": "",
+      "dataset": {},
+      "left": 23,
+      "right": 379,
+      "top": 433.8046875,
+      "bottom": 605.5859375,
+      "width": 356,
+      "height": 171.78125
+    },
+    {
+      "id": "",
+      "dataset": {},
+      "left": 23,
+      "right": 167,
+      "top": 437.40625,
+      "bottom": 460.203125,
+      "width": 144,
+      "height": 22.796875
+    },
+    {
+      "id": "",
+      "dataset": {},
+      "left": 277.65625,
+      "right": 379,
+      "top": 437.3046875,
+      "bottom": 460.3046875,
+      "width": 101.34375,
+      "height": 23
+    },
+    {
+      "id": "",
+      "dataset": {},
+      "left": 23,
+      "right": 379,
+      "top": 473.8046875,
+      "bottom": 605.5859375,
+      "width": 356,
+      "height": 131.78125
+    },
+    [
+      {
+        "id": "",
+        "dataset": {
+          "id": "xm-2027"
+        },
+        "left": 40,
+        "right": 135,
+        "top": 488.8046875,
+        "bottom": 513.5,
+        "width": 95,
+        "height": 24.6953125
+      },
+      {
+        "id": "",
+        "dataset": {
+          "id": "cq-2027"
+        },
+        "left": 156.0625,
+        "right": 251.0625,
+        "top": 488.8046875,
+        "bottom": 513.5,
+        "width": 95,
+        "height": 24.6953125
+      },
+      {
+        "id": "",
+        "dataset": {
+          "id": "wx-2027"
+        },
+        "left": 40,
+        "right": 135,
+        "top": 513.5,
+        "bottom": 538.1953125,
+        "width": 95,
+        "height": 24.6953125
+      }
+    ]
+  ],
+  "openCount": 0,
+  "entryLabel": "6 场赛事预告",
+  "distanceLabel": "全马 / 半马",
+  "previewIds": [
+    "xm-2027",
+    "cq-2027",
+    "wx-2027"
+  ],
+  "screenshotSdkResult": "blocked",
+  "screenshotSdkError": "",
+  "nativeVisualResult": "passed",
+  "nativeScreenshot": "native-refined-final.jpg",
+  "nativeScreenshotDimensions": [
+    2940,
+    1846
+  ],
+  "nativeModuleCrop": [
+    1173,
+    478,
+    1759,
+    755
+  ],
+  "normalization": "Embedded native screenshot ICC profile converted to sRGB, then content-only crop; comparison widths normalized to 584 px.",
+  "unitTests": {
+    "passed": 8,
+    "failed": 0,
+    "command": "node --test tests/marathon-page.test.js"
+  },
+  "navigationScope": "Existing navigation retained; page-method navigation assertions passed. This iteration did not finish the SDK native-tap replay because screenshot capture failed before the replay.",
+  "actualOpenCount": 0,
+  "allEventCount": 6
+}

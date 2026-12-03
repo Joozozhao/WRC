@@ -1,0 +1,138 @@
+var state = {
+  isDragging: false,
+  activeIndex: -1,
+  startX: 0,
+  startY: 0,
+  dragStartX: 0,
+  dragStartY: 0,
+  lastMoveTime: 0,
+  lastSentX: 0,
+  lastSentY: 0
+}
+
+function getTouchPoint(event) {
+  if (event && event.touches && event.touches.length > 0) {
+    return event.touches[0]
+  }
+  if (event && event.changedTouches && event.changedTouches.length > 0) {
+    return event.changedTouches[0]
+  }
+  return null
+}
+
+function onTouchStart(event, ownerInstance) {
+  if (state.isDragging && event.touches && event.touches.length > 1) {
+    return
+  }
+  var touch = getTouchPoint(event)
+  if (!touch) return
+  var dataset = event.currentTarget && event.currentTarget.dataset ? event.currentTarget.dataset : {}
+  state.isDragging = false
+  state.activeIndex = parseInt(dataset.index, 10)
+  state.startX = touch.clientX
+  state.startY = touch.clientY
+  state.lastSentX = touch.clientX
+  state.lastSentY = touch.clientY
+  state.lastMoveTime = 0
+}
+
+function onLongPress(event, ownerInstance) {
+  var dataset = event.currentTarget && event.currentTarget.dataset ? event.currentTarget.dataset : {}
+  var idx = parseInt(dataset.index, 10)
+  if (isNaN(idx) || idx < 0) return
+
+  var touch = getTouchPoint(event)
+  var cx = touch ? touch.clientX : state.startX
+  var cy = touch ? touch.clientY : state.startY
+
+  state.isDragging = true
+  state.activeIndex = idx
+  state.dragStartX = cx
+  state.dragStartY = cy
+  state.lastSentX = cx
+  state.lastSentY = cy
+  state.lastMoveTime = getDate().getTime()
+
+  var ghost = ownerInstance.selectComponent('.photo-drag-ghost')
+  if (ghost) {
+    ghost.setStyle({
+      transform: 'translate3d(0px, 0px, 0) scale(1.06)'
+    })
+  }
+
+  ownerInstance.callMethod('startPhotoDrag', {
+    index: idx,
+    clientX: cx,
+    clientY: cy
+  })
+}
+
+function onTouchMove(event, ownerInstance) {
+  if (!state.isDragging) return true
+  var touch = getTouchPoint(event)
+  if (!touch) return false
+
+  var cx = touch.clientX
+  var cy = touch.clientY
+  var dx = cx - state.dragStartX
+  var dy = cy - state.dragStartY
+
+  var ghost = ownerInstance.selectComponent('.photo-drag-ghost')
+  if (ghost) {
+    ghost.setStyle({
+      transform: 'translate3d(' + dx + 'px, ' + dy + 'px, 0) scale(1.06)'
+    })
+  }
+
+  var now = getDate().getTime()
+  var dist = Math.abs(cx - state.lastSentX) + Math.abs(cy - state.lastSentY)
+  if (now - state.lastMoveTime >= 20 || dist >= 10) {
+    state.lastMoveTime = now
+    state.lastSentX = cx
+    state.lastSentY = cy
+    ownerInstance.callMethod('movePhotoDrag', {
+      clientX: cx,
+      clientY: cy
+    })
+  }
+  return false
+}
+
+function finishDrag(event, ownerInstance, cancelled) {
+  if (!state.isDragging) return true
+  state.isDragging = false
+
+  var touch = getTouchPoint(event)
+  var cx = touch ? touch.clientX : state.lastSentX
+  var cy = touch ? touch.clientY : state.lastSentY
+
+  var ghost = ownerInstance.selectComponent('.photo-drag-ghost')
+  if (ghost) {
+    ghost.setStyle({
+      transform: 'translate3d(0px, 0px, 0) scale(1)'
+    })
+  }
+
+  ownerInstance.callMethod('endPhotoDrag', {
+    clientX: cx,
+    clientY: cy,
+    cancelled: cancelled
+  })
+  return false
+}
+
+function onTouchEnd(event, ownerInstance) {
+  return finishDrag(event, ownerInstance, false)
+}
+
+function onTouchCancel(event, ownerInstance) {
+  return finishDrag(event, ownerInstance, true)
+}
+
+module.exports = {
+  onTouchStart: onTouchStart,
+  onLongPress: onLongPress,
+  onTouchMove: onTouchMove,
+  onTouchEnd: onTouchEnd,
+  onTouchCancel: onTouchCancel
+}

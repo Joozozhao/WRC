@@ -1,12 +1,27 @@
+function resolveSlideMeta(slides, idx, base) {
+  const slide = Array.isArray(slides) && slides[idx] && typeof slides[idx] === 'object' ? slides[idx] : null
+  return {
+    title: slide && typeof slide.title === 'string' ? slide.title : base.title,
+    subtitle: slide && typeof slide.subtitle === 'string' && slide.subtitle ? slide.subtitle : base.subtitle,
+    tipText: slide && typeof slide.tip === 'string' ? slide.tip : base.tipText,
+    actions: slide && Array.isArray(slide.actions) ? slide.actions : base.actions
+  }
+}
+
 Component({
   data: {
     visible: false,
     urls: [],
+    slides: [],
     currentIndex: 0,
     statusBarHeight: 20,
     topbarHeight: 84,
     mode: 'fullscreen',
     title: '',
+    subtitle: 'TRACK PROOF',
+    tipText: '',
+    actions: [],
+    actionContext: null,
     bodyMaxPx: 0,
     bodyScale: 1,
     bodyHeightPx: 0,
@@ -42,12 +57,26 @@ Component({
       const baseMax = this.data.maxBodyHeightPx || 0
       const scale = typeof opts.heightScale === 'number' && opts.heightScale > 0 && opts.heightScale < 1 ? opts.heightScale : 1
       const bodyMaxPx = baseMax ? Math.round(baseMax * scale) : 0
+      const slides = Array.isArray(opts.slides) ? opts.slides.slice(0, list.length) : []
+      const baseMeta = {
+        title: typeof opts.title === 'string' ? opts.title : '',
+        subtitle: typeof opts.subtitle === 'string' && opts.subtitle ? opts.subtitle : 'TRACK PROOF',
+        tipText: typeof opts.tip === 'string' ? opts.tip : '',
+        actions: Array.isArray(opts.actions) ? opts.actions : []
+      }
+      this._baseMeta = baseMeta
+      const activeMeta = resolveSlideMeta(slides, index, baseMeta)
       this.setData({
         visible: true,
         urls: list,
+        slides: slides,
         currentIndex: index,
         mode: opts.mode === 'card' ? 'card' : 'fullscreen',
-        title: typeof opts.title === 'string' ? opts.title : '',
+        title: activeMeta.title,
+        subtitle: activeMeta.subtitle,
+        tipText: activeMeta.tipText,
+        actions: activeMeta.actions,
+        actionContext: opts.context !== undefined ? opts.context : null,
         bodyMaxPx: bodyMaxPx,
         bodyScale: scale,
         bodyHeightPx: bodyMaxPx,
@@ -59,9 +88,35 @@ Component({
     close: function () {
       this.setData({ visible: false })
     },
+    syncSlideMeta: function (idx) {
+      if (!Array.isArray(this.data.slides) || !this.data.slides.length) return
+      const base = this._baseMeta || { title: '', subtitle: 'TRACK PROOF', tipText: '', actions: [] }
+      this.setData(resolveSlideMeta(this.data.slides, idx, base))
+    },
+    onActionTap: function (e) {
+      const key = e && e.currentTarget && e.currentTarget.dataset && e.currentTarget.dataset.actionKey
+      if (!key) return
+      const urls = this.data.urls || []
+      const idx = this.data.currentIndex || 0
+      this.triggerEvent('action', {
+        key: key,
+        context: this.data.actionContext,
+        currentIndex: idx,
+        currentUrl: urls[idx] || ''
+      })
+    },
+    onTabTap: function (e) {
+      const idx = Number(e && e.currentTarget && e.currentTarget.dataset && e.currentTarget.dataset.index)
+      const count = (this.data.urls || []).length
+      if (!Number.isInteger(idx) || idx < 0 || idx >= count || idx === this.data.currentIndex) return
+      this.setData({ currentIndex: idx })
+      this.syncSlideMeta(idx)
+      this.updateBodyHeight(idx)
+    },
     onSwiperChange: function (event) {
       const idx = event.detail.current
       this.setData({ currentIndex: idx })
+      this.syncSlideMeta(idx)
       this.updateBodyHeight(idx)
     },
     onImageLoad: function (e) {
@@ -73,7 +128,7 @@ Component({
       const system = wx.getSystemInfoSync ? wx.getSystemInfoSync() : {}
       const windowWidth = system.windowWidth || 375
       const containerWidthPx = (572 * windowWidth) / 750
-      const scaledHeightPx = Math.round((origH / origW) * containerWidthPx)
+      const scaledHeightPx = Math.ceil((origH / origW) * containerWidthPx)
       const heights = Object.assign({}, this.data.imageHeights, { [idx]: scaledHeightPx })
       this.setData({ imageHeights: heights })
       if (idx === this.data.currentIndex) {
@@ -84,18 +139,17 @@ Component({
       const idx = index !== undefined ? index : this.data.currentIndex
       const scaledH = this.data.imageHeights[idx]
       const maxH = this.data.bodyMaxPx || this.data.maxBodyHeightPx || 480
-      if (this.data.bodyScroll) {
-        // 轨迹/打卡凭证：视窗整体缩至 80%，图片原比例，超出部分上下滑动
-        const scale = this.data.bodyScale || 1
-        const h = scaledH ? Math.min(Math.round(scaledH * scale), maxH) : maxH
-        this.setData({
-          bodyHeightPx: h,
-          bodyHeightStyle: 'height: ' + h + 'px;'
-        })
-      } else if (scaledH && scaledH < maxH) {
+      if (scaledH && scaledH <= maxH) {
+        // 图片完整高度不超过最大高度限制时，按图片实际高度 100% 完整展示
         this.setData({
           bodyHeightPx: scaledH,
           bodyHeightStyle: 'height: ' + scaledH + 'px;'
+        })
+      } else if (this.data.bodyScroll) {
+        // 超出最大高度限制时，限制在最大高度内并允许上下滚动查看
+        this.setData({
+          bodyHeightPx: maxH,
+          bodyHeightStyle: 'height: ' + maxH + 'px;'
         })
       } else {
         this.setData({

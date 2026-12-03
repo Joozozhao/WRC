@@ -76,10 +76,15 @@ App({
           "text": "团跑"
         },{
           "pagePath": "/pages/challenge/challenge",
-          "iconPath": "/images/redesign/trophy.svg",
-          "selectedIconPath": "/images/redesign/trophy-active.svg",
+          "iconPath": "/images/redesign/flag.svg",
+          "selectedIconPath": "/images/redesign/flag-active.svg",
           // "lottieData": require('./lotties/trophy.js'),
           "text": "挑战"
+        },{
+          "pagePath": "/pages/memberdata/memberdata",
+          "iconPath": "/images/redesign/leaderboard.svg",
+          "selectedIconPath": "/images/redesign/leaderboard-active.svg",
+          "text": "榜单"
         },{
           "pagePath": "/pages/mydata/mydata",
           "iconPath": "/images/redesign/person.svg",

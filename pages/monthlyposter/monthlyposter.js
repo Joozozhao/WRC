@@ -327,5 +327,15 @@ Page({
       return
     }
     wx.showToast({ title: '保存失败，请稍后重试', icon: 'none' })
+  },
+
+  goLogin() {
+    util.performLogin({
+      app: app,
+      onSuccess: (auth) => {
+        this._userId = auth.userId
+        this.loadReport()
+      }
+    })
   }
 })

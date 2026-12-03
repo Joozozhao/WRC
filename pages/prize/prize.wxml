@@ -19,7 +19,7 @@
       <text class="balance-link">查看小花儿记录 ›</text>
     </navigator>
   </view>
-  <view class="balance-note" wx:if="{{balanceState == 'guest'}}">登录后查看你的积分与小花儿余额</view>
+  <view class="balance-note" wx:if="{{balanceState == 'guest'}}" bindtap="goLogin">登录后查看你的积分与小花儿余额</view>
   <view class="balance-note" wx:if="{{balanceState == 'error'}}">余额暂时无法加载</view>
 
   <view class="prize-tabs">

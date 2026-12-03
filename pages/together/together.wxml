@@ -18,13 +18,13 @@
           <view class="name-row">
             <text class="member-name" wx:if="{{item.user_name !== ''}}">{{item.user_name}}</text>
             <text class="member-name" wx:else>{{item.nick_name || '跑友'}}</text>
-            <text class="level-label" wx:if="{{item.levelLabel}}">{{item.levelLabel}}</text>
-            <text wx:if="{{item.genderLabel}}" class="profile-badge profile-gender-badge">{{item.genderLabel}}</text>
+            <view class="level-label" wx:if="{{item.levelLabel}}">{{item.levelLabel}}</view>
+            <view wx:if="{{item.genderLabel}}" class="profile-badge profile-gender-badge">{{item.genderLabel}}</view>
             <view wx:if="{{item.regionLabel}}" class="profile-badge profile-region-badge"><image class="profile-region-icon" src="/images/place.png" mode="aspectFit"></image><text>{{item.regionLabel}}</text></view>
           </view>
           <view class="meta-row">
             <text class="member-id">ID {{item.id}}</text>
-            <text class="state-tag">已聚跑</text>
+            <view class="state-tag">已聚跑</view>
           </view>
         </view>
 

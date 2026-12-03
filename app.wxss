@@ -1,5 +1,4 @@
 /**app.wxss**/
-@import "wxParse/wxParse.wxss";
 
 .modal-login {
   width: 100vw;
@@ -455,24 +454,23 @@ image {
 .profile-badge {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   flex: none;
-  min-height: 30rpx;
   box-sizing: border-box;
-  padding: 3rpx 10rpx;
+  padding: 8rpx;
   border: 1rpx solid #e1e9e2;
   border-radius: 999rpx;
   background: #f1f5f2;
   color: #667970;
   font-size: 18rpx;
   font-weight: 650;
-  line-height: 1.3;
+  line-height: 1;
+  text-align: center;
 }
 .profile-gender-badge {
-  min-width: 40rpx;
-  justify-content: center;
   color: #315d49;
 }
 .profile-region-badge { gap: 5rpx; max-width: 220rpx; }
-.profile-region-badge text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.profile-region-icon { width: 18rpx; height: 18rpx; flex: none; }
+.profile-region-badge text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1; }
+.profile-region-icon { display: block; width: 18rpx; height: 18rpx; flex: none; }
 .profile-id-badge { color: #486357; }

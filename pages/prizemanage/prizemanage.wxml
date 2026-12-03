@@ -17,8 +17,8 @@
         <view class="pm-info" data-id="{{item.id}}" bindtap="toDetail">
           <view class="pm-name">{{item.goods_name}}</view>
           <view class="pm-badges">
-            <text class="pm-badge" wx:if="{{item.energy>0}}">{{item.energy}}小花儿</text>
-            <text class="pm-badge" wx:if="{{item.score>0}}">{{item.score}}积分</text>
+            <view class="pm-badge" wx:if="{{item.energy>0}}">{{item.energy}}小花儿</view>
+            <view class="pm-badge" wx:if="{{item.score>0}}">{{item.score}}积分</view>
           </view>
           <view class="pm-specs" wx:for="{{item.goodsStorageMap}}" wx:for-item="items" wx:for-index="childindex" wx:key="index">
             <view class="pm-spec-name">{{childindex}}</view>

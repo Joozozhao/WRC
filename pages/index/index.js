@@ -2,10 +2,22 @@ const homeSummary = require("../../utils/home-month-summary.js")
 const levelForDistance = require("../../utils/run-heatmap-level.js")
 const util = require('../../utils/util.js')
 const playPageMotion = require('../../utils/page-motion.js')
+const { getGenderLabel, getGenderType, getRunTypeBadge } = require('../../utils/profile-badges.js')
+const marathonEvents = require('../../utils/marathon-events.js')
+const marathonRecommendations = require('../../utils/marathon-recommendations.js').createService({
+  events: marathonEvents.getMarathonEvents('all'),
+  wxApi: typeof wx !== 'undefined' ? wx : null
+})
 // index.js
 // 获取应用实例
 const app = getApp()
 var day = ["今天", "明天", "后天"];
+
+function getMarathonSlides(posters) {
+  const now = Date.now()
+  return posters.map(poster => Object.assign({}, poster,
+    marathonEvents.getMarathonPosterInfo(marathonEvents.getMarathonById(poster.id), now)))
+}
 
 function parseChallengeMonth(entry) {
   if (!entry) return null
@@ -166,7 +178,12 @@ Page({
     monthGoalStatus: "idle",
     monthGoalCaption: "本月默认参考目标 · 77 公里",
     currentMonthNum: (new Date()).getMonth() + 1,
-    calendarExpanded: false
+    calendarExpanded: false,
+    marathonPosters: marathonRecommendations.localOnly ? getMarathonSlides(marathonRecommendations.defaultState().items) : [],
+    marathonSlideIndex: 0,
+    marathonVisible: true,
+    marathonRecommendationLoading: !marathonRecommendations.localOnly,
+    marathonRecommendationError: false
   },
   toggleCalendar: function () {
     this.setData({ calendarExpanded: !this.data.calendarExpanded })
@@ -369,6 +386,51 @@ Page({
   toChallengeList: function () {
     wx.switchTab({ url: '../challenge/challenge' })
   },
+  toMarathon: function (e) {
+    const id = e && e.currentTarget && e.currentTarget.dataset && e.currentTarget.dataset.id
+    const url = id
+      ? '/pages/marathondetail/marathondetail?id=' + encodeURIComponent(id)
+      : '/pages/marathon/marathon'
+    wx.navigateTo({ url })
+  },
+  loadMarathonRecommendations: function () {
+    const userId = app.globalData.userId || 0
+    const version = (this._marathonRecommendationVersion || 0) + 1
+    this._marathonRecommendationVersion = version
+    this.setData({ marathonRecommendationLoading: true, marathonRecommendationError: false })
+    return marathonRecommendations.load(userId).then(state => {
+      if (this._marathonDestroyed || version !== this._marathonRecommendationVersion || String(app.globalData.userId || 0) !== String(userId)) return
+      this.setData({
+        marathonPosters: getMarathonSlides(state.items),
+        marathonSlideIndex: 0,
+        marathonRecommendationLoading: false,
+        marathonRecommendationError: false
+      })
+    }).catch(() => {
+      if (!this._marathonDestroyed && version === this._marathonRecommendationVersion) this.setData({ marathonRecommendationLoading: false, marathonRecommendationError: true })
+    })
+  },
+  refreshMarathonClock: function () {
+    clearTimeout(this._marathonClockTimer)
+    if (!this.data.marathonVisible || this._marathonDestroyed) return
+    const posters = this.data.marathonPosters
+    const slides = getMarathonSlides(posters)
+    if (slides.some((slide, index) => slide.posterStatus !== posters[index].posterStatus ||
+      slide.daysToStart !== posters[index].daysToStart)) {
+      this.setData({ marathonPosters: slides })
+    }
+    const nextMinute = 60000 - Date.now() % 60000
+    this._marathonClockTimer = setTimeout(() => this.refreshMarathonClock(), nextMinute)
+  },
+  onMarathonSlideChange: function (e) {
+    const index = Number(e && e.detail && e.detail.current)
+    if (Number.isInteger(index) && index >= 0 && index < this.data.marathonPosters.length) this.setData({ marathonSlideIndex: index })
+  },
+  onMarathonPosterError: function (e) {
+    const id = e && e.currentTarget && e.currentTarget.dataset.id
+    if (!id) return
+    this.setData({ marathonPosters: this.data.marathonPosters.map(item => item.id === id ? Object.assign({}, item, { imageFailed: true }) : item) })
+  },
   initHomeHeatmap: function (userId) {
     const now = new Date();
     const curYear = now.getFullYear();
@@ -461,6 +523,10 @@ Page({
     wx.navigateTo({ url: '../challengedetail/challengedetail?id=' + (item.acty_id || item.id) })
   },
   toChallengeCard: function () {
+    if (!(this.data.userId > 0) && !this.data.challengeItem) {
+      this.openLogin()
+      return
+    }
     if (this.data.challengeItem) this.toChallengeDetail()
     else this.toChallengeList()
   },
@@ -818,6 +884,8 @@ Page({
     }
   },
   initRecord: function () {
+    this._recordReqSeq = (this._recordReqSeq || 0) + 1
+    const reqSeq = this._recordReqSeq
     this.setData({ recordLoading: true, recordError: false })
     const now = new Date()
     const curYear = now.getFullYear()
@@ -838,6 +906,7 @@ Page({
         page: page
       }
       util.request('acty/getsports', 'POST', data, '', (res) => {
+        if (reqSeq !== this._recordReqSeq) return
         if (res.data && res.data.success && Array.isArray(res.data.data) && res.data.data.length > 0) {
           const filtered = res.data.data.filter(function (item) {
             if (!item) return false
@@ -859,6 +928,10 @@ Page({
               isCurrentMonth = Number(mMatch[1]) === curYear && Number(mMatch[2]) === curMonth
             }
 
+            const runType = getRunTypeBadge(record)
+            const genderLabel = getGenderLabel(record.sex)
+            const genderType = getGenderType(record.sex)
+
             records.push(Object.assign({}, record, {
               displayAvatar: record.header_url || '/images/default.png',
               displayName: record.name || record.nick_name || '跑友',
@@ -867,7 +940,11 @@ Page({
               displaySpeed: record.speed || '—',
               isCurrentMonth: isCurrentMonth,
               monthCheckInTimes: 1,
-              yearBadgeText: '今年跑了 — km'
+              yearBadgeText: '今年跑了 — km',
+              genderLabel: genderLabel,
+              genderType: genderType,
+              runTypeLabel: runType.label,
+              runTypeClass: runType.type
             }))
           }
 
@@ -884,6 +961,7 @@ Page({
           }
         }
       }, () => {
+        if (reqSeq !== this._recordReqSeq) return
         if (records.length > 0) {
           finishRecords()
         } else {
@@ -892,10 +970,101 @@ Page({
       })
     }
 
+    const patchRecordItem = (idx, recUserId, patch) => {
+      if (reqSeq !== this._recordReqSeq || !patch) return
+      const currentList = (this.data.recordList || []).slice()
+      if (!currentList[idx] || currentList[idx].user_id !== recUserId) return
+      currentList[idx] = Object.assign({}, currentList[idx], patch)
+      this.setData({ recordList: currentList })
+    }
+
+    const enrichRecords = (userMap) => {
+      if (reqSeq !== this._recordReqSeq) return
+
+      // 先批量补充榜单成员的性别标签，避免本月跑友等待个人统计接口
+      let hasGenderPatch = false
+      const updatedList = (this.data.recordList || []).map((item, idx) => {
+        const rec = records[idx]
+        const lbUser = rec && rec.user_id ? userMap[rec.user_id] : null
+        if (!item || !rec || item.user_id !== rec.user_id || !lbUser) return item
+        const lbGender = getGenderLabel(lbUser.sex)
+        if (!item.genderLabel && lbGender) {
+          hasGenderPatch = true
+          return Object.assign({}, item, {
+            genderLabel: lbGender,
+            genderType: getGenderType(lbUser.sex)
+          })
+        }
+        return item
+      })
+      if (hasGenderPatch) {
+        this.setData({ recordList: updatedList })
+      }
+
+      // 分别获取每位跑者的打卡/年跑量与兜底性别信息
+      records.forEach((rec, idx) => {
+        if (!rec.user_id) return
+        const lbUser = userMap[rec.user_id]
+        const hasResolvedGender = Boolean(getGenderLabel(rec.sex) || (lbUser && getGenderLabel(lbUser.sex)))
+
+        const fetchSportInfo = (needYearBadge, needGender) => {
+          util.request('user/getsportinfo', 'POST', { userId: rec.user_id }, '', (infoRes) => {
+            if (reqSeq !== this._recordReqSeq) return
+            if (infoRes && infoRes.data && infoRes.data.success && infoRes.data.data) {
+              const d = infoRes.data.data
+              const patch = {}
+              if (needYearBadge) {
+                const yr = d.year_count !== undefined && d.year_count !== null ? d.year_count : (d.totalDistance || 0)
+                const kmInt = Math.round(Number(yr) || 0)
+                const pronoun = String(d.sex) === '2' ? '她' : '他'
+                patch.yearBadgeText = pronoun + '，今年跑了 ' + kmInt + ' km'
+              }
+              const infoGender = getGenderLabel(d.sex)
+              if (needGender && infoGender) {
+                patch.genderLabel = infoGender
+                patch.genderType = getGenderType(d.sex)
+              }
+              if (Object.keys(patch).length > 0) {
+                patchRecordItem(idx, rec.user_id, patch)
+              }
+            }
+          })
+        }
+
+        if (rec.isCurrentMonth) {
+          // 本月打卡：异步获取本月实际打卡次数
+          util.request('user/getMonthList', 'POST', { user_id: rec.user_id }, '', (mRes) => {
+            if (reqSeq !== this._recordReqSeq) return
+            if (mRes && mRes.data && mRes.data.success && mRes.data.data) {
+              const mData = mRes.data.data[curMonthKey] || []
+              const times = mData.reduce((acc, d) => acc + (Number(d.sport_times) || (Number(d.sport_total) > 0 ? 1 : 0)), 0)
+              const count = times > 0 ? times : 1
+              patchRecordItem(idx, rec.user_id, { monthCheckInTimes: count })
+            }
+          })
+          if (!hasResolvedGender) {
+            fetchSportInfo(false, true)
+          }
+        } else if (lbUser && lbUser.year_count !== undefined && lbUser.year_count !== null) {
+          const kmInt = Math.round(Number(lbUser.year_count) || 0)
+          const knownSex = lbUser.sex || rec.sex
+          const pronoun = String(knownSex) === '2' ? '她' : '他'
+          const patch = { yearBadgeText: pronoun + '，今年跑了 ' + kmInt + ' km' }
+          patchRecordItem(idx, rec.user_id, patch)
+          if (!hasResolvedGender) {
+            fetchSportInfo(false, true)
+          }
+        } else {
+          fetchSportInfo(true, !hasResolvedGender)
+        }
+      })
+    }
+
     const finishRecords = () => {
+      if (reqSeq !== this._recordReqSeq) return
       this.setData({ recordList: records, recordLoading: false, recordError: false })
 
-      // 获取排行榜数据作为 year_count 的高效匹配源
+      // 获取排行榜数据作为 year_count 与性别的批量匹配源
       util.request('user/getuserlist', 'POST', {
         nickName: '',
         mobile: '',
@@ -905,58 +1074,17 @@ Page({
         page: 1,
         size: 100
       }, '', (lbRes) => {
+        if (reqSeq !== this._recordReqSeq) return
         const userMap = {}
         if (lbRes && lbRes.data && lbRes.data.success && Array.isArray(lbRes.data.data)) {
           lbRes.data.data.forEach((u) => {
             if (u && u.id) userMap[u.id] = u
           })
         }
-
-        // 分别获取每位跑者的打卡/年跑量数据
-        records.forEach((rec, idx) => {
-          if (!rec.user_id) return
-          if (rec.isCurrentMonth) {
-            // 本月打卡：异步获取本月实际打卡次数
-            util.request('user/getMonthList', 'POST', { user_id: rec.user_id }, '', (mRes) => {
-              if (mRes && mRes.data && mRes.data.success && mRes.data.data) {
-                const mData = mRes.data.data[curMonthKey] || []
-                const times = mData.reduce((acc, d) => acc + (Number(d.sport_times) || (Number(d.sport_total) > 0 ? 1 : 0)), 0)
-                const count = times > 0 ? times : 1
-                const currentList = (this.data.recordList || []).slice()
-                if (currentList[idx] && currentList[idx].user_id === rec.user_id) {
-                  currentList[idx] = Object.assign({}, currentList[idx], { monthCheckInTimes: count })
-                  this.setData({ recordList: currentList })
-                }
-              }
-            })
-          } else {
-            // 不是本月打卡：显示「他/她，今年跑了 X km」
-            const applyYearBadge = (yearKm, sex) => {
-              const kmInt = Math.round(Number(yearKm) || 0)
-              const pronoun = String(sex) === '2' ? '她' : '他'
-              const text = pronoun + '，今年跑了 ' + kmInt + ' km'
-              const currentList = (this.data.recordList || []).slice()
-              if (currentList[idx] && currentList[idx].user_id === rec.user_id) {
-                currentList[idx] = Object.assign({}, currentList[idx], { yearBadgeText: text })
-                this.setData({ recordList: currentList })
-              }
-            }
-
-            const lbUser = userMap[rec.user_id]
-            if (lbUser && lbUser.year_count !== undefined && lbUser.year_count !== null) {
-              applyYearBadge(lbUser.year_count, lbUser.sex)
-            } else {
-              // 兜底通过 getsportinfo 获取
-              util.request('user/getsportinfo', 'POST', { userId: rec.user_id }, '', (infoRes) => {
-                if (infoRes && infoRes.data && infoRes.data.success && infoRes.data.data) {
-                  const d = infoRes.data.data
-                  const yr = d.year_count !== undefined && d.year_count !== null ? d.year_count : (d.totalDistance || 0)
-                  applyYearBadge(yr, d.sex)
-                }
-              })
-            }
-          }
-        })
+        enrichRecords(userMap)
+      }, () => {
+        if (reqSeq !== this._recordReqSeq) return
+        enrichRecords({})
       })
     }
 
@@ -978,43 +1106,28 @@ Page({
     })
   },
   openLogin: function () {
-    var userId = app.globalData.userId
-    if (userId < 1 || userId == undefined) {
-      util.showLogin((res) => {
-        var data = {
-          code: res.code,
-          encryptedData: "",
-          iv: ""
-        }
-        //取用户的openid
-        util.request('user/wxlogin', 'POST', data, '登录中...', (loginRes) => {
-          var regData = {
-            openId: loginRes.data.data.openid,
-            imgUrl: res.userInfo.avatarUrl,
-            nickName: res.userInfo.nickName,
-            sex: res.userInfo.gender,
-            unionid: loginRes.data.data.unionid
-          }
-          util.request('user/wxregister', 'POST', regData, '', (regRes) => {
-            app.globalData.userId = regRes.data.UserId
-            app.globalData.openId = regData.openId
-            wx.setStorageSync('userId', regRes.data.UserId)
-            wx.setStorageSync('openId', regData.openId)
-            this.onShow()
-          })
-        })
-      })
-    }
+    var userId = Number(app.globalData.userId || (wx.getStorageSync && wx.getStorageSync('userId')) || 0)
+    if (userId > 0) return
+    util.performLogin({
+      app: app,
+      onSuccess: (auth) => {
+        this.setData({ userId: auth.userId })
+        this.onShow()
+      }
+    })
   },
   toList: function () {
-    wx.navigateTo({
-      url: '../memberdata/memberdata'
+    app.globalData.rankingEntryType = 'month'
+    wx.switchTab({
+      url: '/pages/memberdata/memberdata'
     })
   },
   toRankingByType: function (e) {
-    const type = (e && e.currentTarget && e.currentTarget.dataset && e.currentTarget.dataset.type) || 'month'
-    wx.navigateTo({
-      url: '../memberdata/memberdata?type=' + type
+    const entryType = e && e.currentTarget && e.currentTarget.dataset && e.currentTarget.dataset.type
+    const type = ['month', 'year', 'total'].indexOf(entryType) !== -1 ? entryType : 'month'
+    app.globalData.rankingEntryType = type
+    wx.switchTab({
+      url: '/pages/memberdata/memberdata'
     })
   },
   popShow: function (e) {
@@ -1060,16 +1173,19 @@ Page({
     this.initHomeHeatmap(userId)
     this.initRecord()
     this.loadHomeSvipAvatars()
+    this.loadMarathonRecommendations()
     wx.stopPullDownRefresh()
     this.timeOut()
   },
   onShow: function () {
+    this._marathonDestroyed = false
     playPageMotion(this)
     wx.hideTabBar();
     app.editTabbar();
     var userId = app.globalData.userId
     this.setData({
       userId: userId,
+      marathonVisible: true,
       serialDay: null
     })
     this.setTodayLabel()
@@ -1081,6 +1197,8 @@ Page({
     this.initHomeHeatmap(userId)
     this.initRecord()
     this.loadHomeSvipAvatars()
+    this.loadMarathonRecommendations()
+    this.refreshMarathonClock()
   },
   myLogin: function() {
     var that = this
@@ -1162,7 +1280,16 @@ Page({
       })
     }
   },
-  onHide: function () {},
+  onHide: function () {
+    this._marathonRecommendationVersion = (this._marathonRecommendationVersion || 0) + 1
+    clearTimeout(this._marathonClockTimer)
+    this.setData({ marathonVisible: false })
+  },
+  onUnload: function () {
+    this._marathonDestroyed = true
+    clearTimeout(this._marathonClockTimer)
+    this._marathonRecommendationVersion = (this._marathonRecommendationVersion || 0) + 1
+  },
   onShareAppMessage: function (res) {
     if (res.from === 'button') {
       // 来自页面内转发按钮

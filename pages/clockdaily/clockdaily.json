@@ -4,7 +4,7 @@
   "navigationBarTextStyle": "black",
   "navigationBarTitleText": "记录跑步",
   "usingComponents": {
-    "picker": "/components/picker/picker",
+    "speed-picker": "/components/picker/picker",
     "site-header": "../../components/site-header/site-header"
   }
 }

@@ -1,3 +1,5 @@
+<page-meta page-style="{{isDragging ? 'overflow: hidden;' : 'overflow: auto;'}}" />
+<wxs module="photoDrag" src="./photo-drag.wxs"></wxs>
 <site-header show-back="{{true}}" back-url="/pages/activity/activity"></site-header>
 <!-- WRC Edit Activity: 编辑活动 -->
 <view class="edit-page">
@@ -158,23 +160,33 @@
 
       <!-- 聚跑合影 -->
       <view class="photos-section">
-        <view class="section-title">聚跑合影照片</view>
-        <view class="photo-grid">
+        <view class="photos-head-row">
+          <view class="section-title">聚跑合影照片</view>
+          <text class="photos-count" wx:if="{{detailPics.length > 0}}">已传 {{detailPics.length}} 张</text>
+        </view>
+        <view class="photo-grid" id="photoGrid">
           <view
-            class="photo-item"
+            class="photo-item {{isDragging && dragSourceIndex === index ? 'is-drag-source' : ''}} {{isDragging && dragSourceIndex !== index ? 'is-drag-shifting' : ''}}"
             wx:for="{{detailPics}}"
             wx:key="id"
-            bindlongpress="deleteGroupPhoto"
-            data-id="{{item.id}}">
-            <image class="photo-img" src="{{item.img_url}}" mode="aspectFill"></image>
-            <view class="photo-del-tag">长按删除</view>
+            style="{{dragTransforms[index] ? 'transform:' + dragTransforms[index] + ';' : ''}}"
+            data-index="{{index}}"
+            data-id="{{item.id}}"
+            data-url="{{item.img_url}}"
+            bindtouchstart="{{photoDrag.onTouchStart}}"
+            bindlongpress="{{photoDrag.onLongPress}}"
+            bindtouchmove="{{photoDrag.onTouchMove}}"
+            bindtouchend="{{photoDrag.onTouchEnd}}"
+            bindtouchcancel="{{photoDrag.onTouchCancel}}"
+            bindtap="previewGroupPhoto">
+            <image class="photo-img" src="{{item.img_url}}" mode="aspectFill" show-menu-by-longpress="{{false}}"></image>
           </view>
-          <view class="photo-add-tile" bindtap="uploadGroupPhoto" wx:if="{{detailPics.length < 9}}">
-            <text class="add-plus">＋</text>
-            <text class="add-text">添加照片</text>
+          <view class="photo-add-tile {{isUploadingPhotos ? 'is-uploading' : ''}}" bindtap="uploadGroupPhoto">
+            <text class="add-plus">{{isUploadingPhotos ? '…' : '＋'}}</text>
+            <text class="add-text">{{isUploadingPhotos ? '上传中' : '添加照片'}}</text>
           </view>
         </view>
-        <text class="photo-tips">支持最多 9 张合影 · 长按任意图片可直接删除</text>
+        <text class="photo-tips">支持多张同时上传，不限张数 · 长按拖动调序，拖至底部区域可删除</text>
       </view>
     </view>
 
@@ -219,3 +231,25 @@
   bind:setPickerTime="setPickerTime"
   config="{{pickerConfig}}">
 </time-picker>
+
+<!-- 拖拽浮动预览（外层固定定位与内层 WXS transform 分离，避免 setData 覆盖缩放/位移） -->
+<view
+  class="photo-drag-ghost-wrap"
+  style="left: {{dragGhost.left}}px; top: {{dragGhost.top}}px; width: {{dragGhost.width}}px; height: {{dragGhost.height}}px;">
+  <view class="photo-drag-ghost {{dragGhostReady ? 'is-active' : ''}} {{isOverDelete ? 'is-delete-hover' : ''}}">
+    <image wx:if="{{dragGhost.img_url}}" class="photo-drag-ghost-img" src="{{dragGhost.img_url}}" mode="aspectFill"></image>
+  </view>
+</view>
+
+<!-- 底部拖拽删除区域 -->
+<view id="photoDeleteZone" class="photo-delete-zone {{isDragging ? 'is-visible' : ''}} {{isOverDelete ? 'is-over' : ''}}">
+  <view class="photo-delete-inner">
+    <view class="delete-trash-icon">
+      <view class="delete-trash-lid"></view>
+      <view class="delete-trash-body"></view>
+    </view>
+    <text class="delete-zone-text">{{isOverDelete ? '松手即可删除' : '拖到此处删除'}}</text>
+  </view>
+</view>
+
+<image-viewer id="imageViewer" />

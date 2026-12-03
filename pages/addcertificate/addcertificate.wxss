@@ -1,0 +1,95 @@
+page { background: #fbfcf9; color: #072f27; font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif; }
+.record-page { min-height: 100vh; padding: 0 40rpx calc(180rpx + env(safe-area-inset-bottom)); box-sizing: border-box; }
+.record-hero { padding: 53rpx 4rpx 44rpx; }
+.record-eyebrow { display: block; color: #0d6447; font-size: 22rpx; font-weight: 750; letter-spacing: 3rpx; }
+.record-title { display: block; margin-top: 25rpx; font-size: 79rpx; line-height: 1.13; font-weight: 800; letter-spacing: -3rpx; }
+.record-title-break { display: block; }
+.record-title-line { width: 180rpx; height: 7rpx; margin-top: 3rpx; border-radius: 10rpx; background: #d9ff3f; transform: rotate(-2deg); }
+.record-subtitle { display: block; margin-top: 22rpx; color: #7a8980; font-size: 25rpx; line-height: 1.55; }
+.record-section-label { display: flex; justify-content: space-between; align-items: center; margin: 22rpx 0 15rpx; color: #0a3c2d; font-size: 26rpx; font-weight: 800; }
+.record-section-require { color: #819087; font-size: 21rpx; font-weight: 500; }
+.record-upload { display: flex; min-height: 275rpx; flex-direction: column; justify-content: center; align-items: center; border: 2rpx dashed #b5cbb8; border-radius: 22rpx; background: #f1f7ef; }
+.record-upload-symbol { display: flex; width: 74rpx; height: 74rpx; align-items: center; justify-content: center; border-radius: 50%; background: #d9ff3f; color: #073329; font-size: 45rpx; }
+.record-upload-title { margin-top: 16rpx; color: #0b503b; font-size: 29rpx; font-weight: 800; }
+.record-upload-copy { margin-top: 7rpx; color: #819087; font-size: 21rpx; text-align: center; }
+.record-preview { overflow: hidden; border: 1rpx solid #e1e9e3; border-radius: 22rpx; background: #fff; }
+.record-preview-scroll { width: 100%; height: 600rpx; }
+.record-preview-image { display: block; width: 100%; }
+.record-preview-actions { display: flex; justify-content: flex-end; gap: 30rpx; padding: 19rpx 24rpx; color: #0b593e; font-size: 23rpx; }
+.cert-extra-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18rpx; }
+.cert-extra-card { position: relative; overflow: hidden; border: 1rpx solid #e1e9e3; border-radius: 22rpx; background: #fff; box-sizing: border-box; }
+.cert-extra-card:not(.is-filled) { border: 2rpx dashed #c3d5c6; background: #f5faf4; }
+.cert-extra-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 220rpx; padding: 16rpx; box-sizing: border-box; }
+.cert-extra-plus { display: flex; width: 56rpx; height: 56rpx; align-items: center; justify-content: center; border-radius: 50%; background: #e6f2e2; color: #0b503b; font-size: 34rpx; font-weight: 700; line-height: 1; }
+.cert-extra-title { margin-top: 12rpx; color: #0b503b; font-size: 25rpx; font-weight: 750; }
+.cert-extra-sub { margin-top: 5rpx; color: #819087; font-size: 19rpx; text-align: center; }
+.cert-extra-thumb { display: block; width: 100%; height: 220rpx; background: #eef4ef; }
+.cert-extra-badge { position: absolute; top: 12rpx; left: 12rpx; padding: 5rpx 12rpx; border-radius: 999rpx; background: rgba(7, 47, 39, 0.72); color: #fff; font-size: 18rpx; font-weight: 700; line-height: 1.2; }
+.cert-extra-actions { display: flex; justify-content: space-between; padding: 14rpx 20rpx; border-top: 1rpx solid #edf2ed; color: #0b593e; font-size: 22rpx; font-weight: 650; }
+.record-fields { padding: 0 22rpx; border: 1rpx solid #e1e9e3; border-radius: 22rpx; background: #fff; }
+.record-row { display: flex; align-items: center; justify-content: space-between; min-height: 108rpx; border-bottom: 1rpx solid #e8eee9; }
+.record-row:last-child { border-bottom: 0; }
+.record-field-label { display: inline-flex; align-items: baseline; flex-shrink: 0; white-space: nowrap; }
+.record-field-name { color: #0a3c2d; font-size: 27rpx; font-weight: 700; flex-shrink: 0; }
+.record-field-hint { margin-left: 10rpx; color: #8b978e; font-size: 20rpx; }
+.record-input { width: 58%; color: #0a3c2d; text-align: right; font-size: 25rpx; font-variant-numeric: tabular-nums; }
+.record-placeholder { color: #9aa69e; }
+.record-row-datetime { gap: 16rpx; padding: 14rpx 0; box-sizing: border-box; }
+.record-datetime-group { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 12rpx; flex: 1; min-width: 0; }
+.record-datetime-picker { display: inline-flex; }
+.record-picker-chip { display: inline-flex; align-items: center; gap: 8rpx; height: 58rpx; padding: 0 18rpx; border: 1rpx solid #dbe7de; border-radius: 14rpx; background: #f2f7f3; box-sizing: border-box; }
+.record-chip-active { background: #e6f0e8; border-color: #b8cebe; }
+.record-cal-icon { position: relative; width: 24rpx; height: 22rpx; border: 2rpx solid #0b593e; border-radius: 5rpx; box-sizing: border-box; flex-shrink: 0; }
+.record-cal-top { position: absolute; top: 0; left: 0; right: 0; height: 6rpx; background: #0b593e; }
+.record-cal-dot { position: absolute; right: 4rpx; bottom: 4rpx; width: 5rpx; height: 5rpx; border-radius: 2rpx; background: #0b593e; }
+.record-clock-icon { position: relative; width: 24rpx; height: 24rpx; border: 2rpx solid #0b593e; border-radius: 50%; box-sizing: border-box; flex-shrink: 0; }
+.record-clock-hand-h { position: absolute; left: 50%; top: 5rpx; width: 2rpx; height: 6rpx; margin-left: -1rpx; border-radius: 2rpx; background: #0b593e; }
+.record-clock-hand-m { position: absolute; left: 50%; top: 9rpx; width: 6rpx; height: 2rpx; border-radius: 2rpx; background: #0b593e; }
+.record-chip-text { color: #0a3c2d; font-size: 24rpx; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1; }
+.record-chip-text.is-placeholder { color: #8b978e; font-weight: 500; }
+.record-chip-arrow { color: #5c7568; font-size: 20rpx; line-height: 1; }
+.record-chip-clear { display: inline-flex; align-items: center; justify-content: center; width: 50rpx; height: 58rpx; border: 1rpx solid #dbe7de; border-radius: 14rpx; background: #f2f7f3; color: #5c7568; font-size: 28rpx; line-height: 1; box-sizing: border-box; flex-shrink: 0; }
+.record-row-chips { gap: 16rpx; padding: 16rpx 0; box-sizing: border-box; }
+.cert-chip-group { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10rpx; flex: 1; min-width: 0; }
+.cert-chip { display: inline-flex; align-items: center; justify-content: center; padding: 12rpx 18rpx; border: 1rpx solid #dbe7de; border-radius: 14rpx; background: #f2f7f3; color: #365947; font-size: 23rpx; font-weight: 650; line-height: 1; box-sizing: border-box; white-space: nowrap; }
+.cert-chip.is-active { border-color: #072f27; background: #072f27; color: #d9ff3f; font-weight: 750; }
+.cert-chip.is-pb-active { border-color: #f2c64b; background: linear-gradient(135deg, #fff6d6 0%, #ffe285 100%); color: #8f4400; font-weight: 800; }
+.record-note { margin: 22rpx 3rpx 0; color: #819087; font-size: 22rpx; line-height: 1.5; }
+.record-submit {
+  position: fixed;
+  right: 40rpx;
+  bottom: calc(24rpx + env(safe-area-inset-bottom));
+  left: 40rpx;
+  z-index: 90;
+}
+.record-action,
+.record-submit .record-action,
+.record-guest .record-action {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12rpx;
+  width: 100%;
+  height: 100rpx;
+  margin: 0;
+  padding: 0 32rpx;
+  border-radius: 50rpx;
+  background: #d9ff3f;
+  color: #062b23;
+  font-size: 30rpx;
+  line-height: 1;
+  font-weight: 800;
+  box-shadow: 0 12rpx 36rpx rgba(11, 80, 59, 0.16);
+  box-sizing: border-box;
+}
+.record-action::after { border: 0; }
+.record-action.is-disabled,
+.record-submit .record-action.is-disabled {
+  background: #e4eae1;
+  color: #829087;
+  box-shadow: 0 8rpx 20rpx rgba(7, 47, 39, 0.08);
+}
+.record-guest { padding: 36rpx 28rpx; border: 1rpx solid #e1e9e3; border-radius: 22rpx; background: #fff; }
+.record-guest-title { display: block; font-size: 32rpx; font-weight: 800; }
+.record-guest-copy { display: block; margin: 11rpx 0 30rpx; color: #819087; font-size: 24rpx; }
+.record-guest .record-action { box-shadow: none; }

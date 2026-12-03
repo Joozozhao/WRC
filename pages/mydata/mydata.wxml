@@ -2,9 +2,64 @@
 <site-header avatar="{{headerImg}}" bindprofiletap="openProfile"></site-header>
 <view class="profile-page {{pageMotion ? 'page-enter-motion' : ''}}">
   <view class="profile-hero">
-    <text class="profile-eyebrow">WRC · MY RUNNING</text>
-    <text class="profile-title">跑步，<text class="profile-title-break">就服自己！</text></text>
-    <view class="profile-title-line"></view>
+    <view class="profile-hero-main">
+      <view class="profile-hero-copy">
+        <text class="profile-eyebrow">WRC · MY RUNNING</text>
+        <text class="profile-title">跑步，<text class="profile-title-break">就服自己！</text></text>
+        <view class="profile-title-line"></view>
+      </view>
+      <view wx:if="{{userId > 0 && heroShowcase.mode === 'pb' && heroShowcase.items.length > 0}}" class="profile-hero-pb count-{{heroShowcase.items.length}}" aria-label="个人最佳成绩">
+        <view
+          wx:for="{{heroShowcase.items}}"
+          wx:key="proofKey"
+          class="hero-pb-card is-{{item.raceCategory}} {{heroShowcase.items.length === 1 ? 'is-solo' : ''}}"
+          data-proof-key="{{item.proofKey}}"
+          bindtap="navigateWithParams"
+          hover-class="hero-pb-card-hover"
+          role="button"
+          aria-label="{{item.pbLabel}} {{item.score}} {{item.marathonName}}">
+          <view class="hero-pb-accent" aria-hidden="true"></view>
+          <view class="hero-pb-inner">
+            <view class="hero-pb-top">
+              <view class="hero-pb-badge">
+                <text class="hero-pb-star" aria-hidden="true">★</text>
+                <text class="hero-pb-badge-text">{{item.pbLabel}}</text>
+              </view>
+              <text class="hero-pb-meta" wx:if="{{heroShowcase.items.length === 1 ? (item.date || item.avgPace) : (item.avgPace || item.date)}}">{{heroShowcase.items.length === 1 ? (item.date || item.avgPace) : (item.avgPace || item.date)}}</text>
+            </view>
+            <view class="hero-pb-score-row">
+              <text class="hero-pb-score">{{item.score}}</text>
+              <view class="hero-pb-cert-tag" wx:if="{{item.hasProof && heroShowcase.items.length > 1}}">证书</view>
+            </view>
+            <block wx:if="{{heroShowcase.items.length === 1}}">
+              <text class="hero-pb-race" wx:if="{{item.marathonName}}">{{item.marathonName}}</text>
+              <view class="hero-pb-foot">
+                <text class="hero-pb-pace" wx:if="{{item.avgPace}}">均配 {{item.avgPace}}</text>
+                <text class="hero-pb-action">查看马历 →</text>
+              </view>
+            </block>
+          </view>
+        </view>
+      </view>
+      <view wx:elif="{{userId > 0 && heroShowcase.mode === 'certificates' && heroShowcase.items.length > 0}}" class="profile-hero-album count-{{heroShowcase.items.length}}" aria-label="最近成绩证书">
+        <view
+          wx:for="{{heroShowcase.items}}"
+          wx:key="proofKey"
+          class="profile-fan-card is-{{item.slot}}"
+          data-proof-key="{{item.proofKey}}"
+          bindtap="openHeroShowcaseItem"
+          hover-class="profile-fan-card-hover"
+          role="button"
+          aria-label="查看{{item.marathonName}}成绩证书">
+          <view class="profile-fan-photo-box">
+            <image class="profile-fan-photo" src="{{item.proofImage}}" mode="aspectFill" lazy-load="true"></image>
+          </view>
+          <view class="profile-fan-chin">
+            <text class="profile-fan-label">{{item.marathonName}}</text>
+          </view>
+        </view>
+      </view>
+    </view>
     <text class="profile-intro">每一步都算数。把每一次坚持，跑成自己的故事。</text>
   </view>
   <view class="profile-shell">
@@ -15,13 +70,13 @@
         <view class="profile-person-main" bindtap="openProfile" hover-class="profile-touch">
           <view class="profile-name-row">
             <text class="profile-name">{{userId > 0 ? (userName || nickName || '跑者') : '你好，跑者'}}</text>
-            <text class="profile-duty-tag" wx:if="{{userId > 0 && (duty == '团长' || duty == '管理员/团长' || duty == '管理员')}}">{{duty == '管理员' ? '管理员' : '团长'}}</text>
+            <view class="profile-duty-tag" wx:if="{{userId > 0 && (duty == '团长' || duty == '管理员/团长' || duty == '管理员')}}">{{duty == '管理员' ? '管理员' : '团长'}}</view>
           </view>
           <view class="profile-badge-row" wx:if="{{userId > 0}}">
-            <text class="profile-badge" wx:if="{{levelLabel}}">{{levelLabel}}</text>
-            <text class="profile-badge profile-gender-badge" wx:if="{{sex == 1 || sex == 2}}">{{sex == 1 ? '男' : '女'}}</text>
+            <view class="profile-badge" wx:if="{{levelLabel}}">{{levelLabel}}</view>
+            <view class="profile-badge profile-gender-badge" wx:if="{{sex == 1 || sex == 2}}">{{sex == 1 ? '男' : '女'}}</view>
             <view class="profile-badge profile-region-badge" wx:if="{{regionLabel}}"><image class="profile-region-icon" src="/images/place.png" mode="aspectFit"></image><text>{{regionLabel}}</text></view>
-            <text class="profile-badge profile-id-badge">id {{userId}}</text>
+            <view class="profile-badge profile-id-badge">id {{userId}}</view>
           </view>
           <text class="profile-sub" wx:else>登录后，记录你的每一步</text>
         </view>
@@ -44,27 +99,62 @@
 
     <view class="profile-content">
       <view class="profile-summary">
+        <view class="profile-summary-glow" aria-hidden="true"></view>
+        <view class="profile-summary-rings" aria-hidden="true"></view>
         <view class="profile-summary-head">
-          <text>本月跑量</text>
-          <text class="profile-summary-period">MONTHLY DISTANCE</text>
+          <view class="profile-summary-kicker-wrap">
+            <view class="profile-summary-dot" aria-hidden="true"></view>
+            <text class="profile-summary-kicker">本月跑量</text>
+            <text class="profile-summary-month">{{currentMonthLabel}}</text>
+          </view>
+          <view wx:if="{{userId > 0}}" class="profile-summary-link" bindtap="toRecord" hover-class="profile-summary-link-hover" role="button" aria-label="查看跑步打卡记录">
+            <text>打卡明细</text>
+            <text class="profile-summary-link-arrow" aria-hidden="true">→</text>
+          </view>
+          <text wx:else class="profile-summary-period">MONTHLY DISTANCE</text>
         </view>
-        <view class="profile-summary-main">
-          <text class="profile-summary-number">{{userId > 0 && statsLoaded ? number.toDecimal2(monthDistance) : '—'}}</text>
-          <text class="profile-summary-unit">公里</text>
+        <view class="profile-summary-hero">
+          <view class="profile-summary-main">
+            <text class="profile-summary-number">{{userId > 0 && statsLoaded ? number.formatDecimal2(monthDistance) : '—'}}</text>
+            <text class="profile-summary-unit">公里</text>
+          </view>
+          <view class="profile-summary-pulse" wx:if="{{userId > 0 && weekLoaded}}" aria-label="本周{{weekRunDays}}天有打卡">
+            <view class="profile-spark-bars" aria-hidden="true">
+              <view wx:for="{{weekSparkBars}}" wx:key="index" class="profile-spark-bar {{item.active ? 'is-active' : ''}}" style="height: {{item.height}}rpx;"></view>
+            </view>
+            <text class="profile-spark-caption">本周已跑 <text class="profile-spark-days">{{weekRunDays}}</text> 天</text>
+          </view>
         </view>
-        <view class="profile-summary-accent"></view>
         <view class="profile-summary-stats">
           <view class="profile-summary-stat">
-            <text class="profile-stat-value">{{userId > 0 && weekLoaded ? weekDistance : '—'}}</text>
-            <text class="profile-stat-label">本周跑量 / 公里</text>
+            <view class="profile-stat-meta">
+              <view class="profile-stat-dot is-week" aria-hidden="true"></view>
+              <text class="profile-stat-label">本周跑量</text>
+            </view>
+            <view class="profile-stat-num">
+              <text class="profile-stat-value">{{userId > 0 && weekLoaded ? number.formatDecimal1(weekDistance) : '—'}}</text>
+              <text wx:if="{{userId > 0 && weekLoaded}}" class="profile-stat-unit">km</text>
+            </view>
           </view>
           <view class="profile-summary-stat">
-            <text class="profile-stat-value">{{userId > 0 && yearLoaded ? yearDistance : '—'}}</text>
-            <text class="profile-stat-label">本年跑量 / 公里</text>
+            <view class="profile-stat-meta">
+              <view class="profile-stat-dot is-year" aria-hidden="true"></view>
+              <text class="profile-stat-label">本年跑量</text>
+            </view>
+            <view class="profile-stat-num">
+              <text class="profile-stat-value">{{userId > 0 && yearLoaded ? number.formatDecimal1(yearDistance) : '—'}}</text>
+              <text wx:if="{{userId > 0 && yearLoaded}}" class="profile-stat-unit">km</text>
+            </view>
           </view>
-          <view class="profile-summary-stat">
-            <text class="profile-stat-value profile-stat-total">{{userId > 0 && statsLoaded ? number.slice(totalDistance) : '—'}}</text>
-            <text class="profile-stat-label">累计跑量 / 公里</text>
+          <view class="profile-summary-stat is-total">
+            <view class="profile-stat-meta">
+              <view class="profile-stat-dot is-total" aria-hidden="true"></view>
+              <text class="profile-stat-label">累计跑量</text>
+            </view>
+            <view class="profile-stat-num">
+              <text class="profile-stat-value profile-stat-total">{{userId > 0 && statsLoaded ? number.formatInt(totalDistance) : '—'}}</text>
+              <text wx:if="{{userId > 0 && statsLoaded}}" class="profile-stat-unit is-total">km</text>
+            </view>
           </view>
         </view>
       </view>
@@ -121,7 +211,7 @@
           <text>跑步记录暂时无法加载</text>
           <view class="profile-heatmap-retry" bindtap="retryHeatmap" hover-class="profile-touch" role="button" aria-label="重新加载跑步热力图">重新加载 →</view>
         </view>
-        <view wx:else class="profile-heatmap-state">{{heatmapStatus == 'guest' ? '登录后，点亮你的跑步足迹' : '正在加载跑步足迹…'}}</view>
+        <view wx:else class="profile-heatmap-state" bindtap="{{heatmapStatus == 'guest' ? 'openLogin' : ''}}">{{heatmapStatus == 'guest' ? '登录后，点亮你的跑步足迹' : '正在加载跑步足迹…'}}</view>
       </view>
 
       <view wx:if="{{userId <= 0}}" class="profile-guest">
@@ -138,93 +228,86 @@
         <view class="profile-guide-row" bindtap="goChallenge" hover-class="profile-touch" role="button" aria-label="看看挑战">
           <text>看看挑战</text><text class="profile-guide-desc">为自己定个目标 →</text>
         </view>
+        <view class="profile-guide-row" bindtap="toMarathon" hover-class="profile-touch" role="button" aria-label="赛事预告">
+          <text>赛事预告</text><text class="profile-guide-desc">在报赛事 · 二维码与材料 →</text>
+        </view>
       </view>
 
       <block wx:if="{{userId > 0}}">
         <view class="profile-services">
           <view class="profile-section-head">
             <text class="profile-section-title">常用服务</text>
-            <text class="profile-section-note">记录 · 兑换 · 管理</text>
           </view>
-          <view class="profile-services-card">
-            <view class="profile-service-row" bindtap="toRecord" hover-class="profile-touch" role="button" aria-label="查看打卡记录">
-              <view class="profile-service-main">
-                <text class="profile-service-name">打卡记录</text>
-                <text class="profile-service-desc">日常跑步轨迹与凭证</text>
+          <view class="profile-services-grid">
+            <view class="profile-service-tile" bindtap="toRecord" hover-class="profile-service-hover" role="button" aria-label="查看打卡记录">
+              <view class="profile-service-icon-wrap">
+                <image class="profile-service-icon" src="/images/redesign/service-record.svg" mode="aspectFit"></image>
               </view>
-              <text class="profile-service-arrow">→</text>
+              <text class="profile-service-name">打卡记录</text>
             </view>
-            <view class="profile-service-row" bindtap="toMonthlyPoster" hover-class="profile-touch" role="button" aria-label="制作运动月报海报">
-              <view class="profile-service-main">
-                <text class="profile-service-name">运动月报</text>
-                <text class="profile-service-desc">月度跑历或跑步故事，分享给跑友</text>
+            <view class="profile-service-tile" bindtap="toMonthlyPoster" hover-class="profile-service-hover" role="button" aria-label="制作运动月报海报">
+              <view class="profile-service-icon-wrap">
+                <image class="profile-service-icon" src="/images/redesign/service-poster.svg" mode="aspectFit"></image>
               </view>
-              <text class="profile-service-arrow">→</text>
+              <text class="profile-service-name">运动月报</text>
             </view>
-            <view class="profile-service-row" bindtap="toHistory" hover-class="profile-touch" role="button" aria-label="查看我的兑换">
-              <view class="profile-service-main">
-                <text class="profile-service-name">我的兑换</text>
-                <text class="profile-service-desc">历史兑换记录与物流</text>
+            <view class="profile-service-tile" bindtap="toPrize" hover-class="profile-service-hover" role="button" aria-label="兑换好礼">
+              <view class="profile-service-icon-wrap">
+                <image class="profile-service-icon" src="/images/redesign/service-prize.svg" mode="aspectFit"></image>
               </view>
-              <text class="profile-service-arrow">→</text>
+              <text class="profile-service-name">兑换好礼</text>
             </view>
-            <view class="profile-service-row" bindtap="toPrize" hover-class="profile-touch" role="button" aria-label="兑换好礼">
-              <view class="profile-service-main">
-                <text class="profile-service-name">兑换好礼</text>
-                <text class="profile-service-desc">用积分与小花兑换跑团福利</text>
+            <view class="profile-service-tile" bindtap="toHistory" hover-class="profile-service-hover" role="button" aria-label="查看我的兑换">
+              <view class="profile-service-icon-wrap">
+                <image class="profile-service-icon" src="/images/redesign/service-history.svg" mode="aspectFit"></image>
               </view>
-              <text class="profile-service-arrow">→</text>
+              <text class="profile-service-name">我的兑换</text>
             </view>
-            <view class="profile-service-row" wx:if="{{duty == '管理员' || duty == '管理员/团长'}}" bindtap="toManage" hover-class="profile-touch" role="button" aria-label="进入跑团管理">
-              <view class="profile-service-main">
-                <text class="profile-service-name">跑团管理</text>
-                <text class="profile-service-desc">审核打卡与活动发布</text>
+            <view class="profile-service-tile" bindtap="toMarathon" hover-class="profile-service-hover" role="button" aria-label="查看赛事预告">
+              <view class="profile-service-icon-wrap">
+                <image class="profile-service-icon" src="/images/redesign/service-marathon.svg" mode="aspectFit"></image>
               </view>
-              <text class="profile-service-arrow">→</text>
+              <text class="profile-service-name">赛事预告</text>
             </view>
-          </view>
-        </view>
-
-        <view class="profile-races" wx:if="{{marathons.length}}">
-          <view class="profile-section-head">
-            <view class="profile-section-left">
-              <text class="profile-section-title">马拉松成绩</text>
-              <text class="profile-section-note">你的高光时刻</text>
+            <view class="profile-service-tile" bindtap="navigateWithParams" hover-class="profile-service-hover" role="button" aria-label="查看我的证书">
+              <view class="profile-service-icon-wrap">
+                <image class="profile-service-icon" src="/images/redesign/service-certificate.svg" mode="aspectFit"></image>
+              </view>
+              <text class="profile-service-name">我的证书</text>
             </view>
-            <view class="profile-section-link" bindtap="navigateWithParams" hover-class="profile-touch" role="button" aria-label="查看全部马拉松成绩">查看全部成绩 →</view>
-          </view>
-          <view class="profile-races-card">
-            <view class="profile-race" wx:for="{{marathons}}" wx:key="index" bindtap="navigateWithParams" hover-class="profile-touch" role="button" aria-label="查看马拉松成绩">
-              <view class="profile-race-info">
-                <view class="profile-race-meta">
-                  <text class="profile-race-type">{{item.events_type}} · {{item.project_type}}</text>
-                  <text class="profile-race-date">{{item.playing_time}}</text>
-                </view>
-                <text class="profile-race-name">{{item.marathon_name}}</text>
+            <view class="profile-service-tile is-admin" wx:if="{{duty == '管理员' || duty == '管理员/团长'}}" bindtap="toManage" hover-class="profile-service-hover" role="button" aria-label="进入跑团管理">
+              <view class="profile-service-icon-wrap">
+                <image class="profile-service-icon" src="/images/redesign/service-manage.svg" mode="aspectFit"></image>
               </view>
-              <view class="profile-race-score-wrap">
-                <text class="profile-race-score">{{item.accurate_score}}</text>
-                <text class="profile-race-score-label">净成绩</text>
-              </view>
+              <text class="profile-service-name">跑团管理</text>
             </view>
           </view>
         </view>
       </block>
     </view>
 
-    <view class="profile-section-head profile-activity-head" wx:if="{{userId > 0}}">
-      <view class="profile-section-heading-copy">
-        <text class="profile-section-title">参与记录</text>
-        <text class="profile-section-note">每一次挑战与团聚</text>
-      </view>
+    <view class="profile-activity" wx:if="{{userId > 0}}">
+      <all-activity
+        totalChallenge="{{totalChallenge}}" totalActy="{{totalActy}}"
+        activityList="{{activityList}}" activityList2="{{activityList2}}"
+        challengeStatus="{{challengeStatus}}" runStatus="{{runStatus}}"
+        challengeHasMore="{{challengeHasMore}}" runHasMore="{{runHasMore}}"
+        challengeCountKnown="{{challengeCountKnown}}" runCountKnown="{{runCountKnown}}"
+        bind:parentEvent="loadMore" bind:parentEvent2="loadMore2" bind:parentEvent3="toDet"></all-activity>
     </view>
-    <all-activity wx:if="{{userId > 0}}"
-      totalChallenge="{{totalChallenge}}" totalActy="{{totalActy}}"
-      activityList="{{activityList}}" activityList2="{{activityList2}}"
-      challengeStatus="{{challengeStatus}}" runStatus="{{runStatus}}"
-      challengeHasMore="{{challengeHasMore}}" runHasMore="{{runHasMore}}"
-      challengeCountKnown="{{challengeCountKnown}}" runCountKnown="{{runCountKnown}}"
-      bind:parentEvent="loadMore" bind:parentEvent2="loadMore2" bind:parentEvent3="toDet"></all-activity>
+    <view class="profile-privacy-foot">
+      <view
+        class="profile-privacy-link"
+        bindtap="toPrivacy"
+        hover-class="profile-touch"
+        role="button"
+        aria-label="查看微网跑团 WRC 隐私协议"
+      >
+        <text class="profile-privacy-link-text">《微网跑团 WRC 隐私协议》</text>
+      </view>
+      <text class="profile-privacy-note">登录、打卡即代表同意并遵守协议核心要求</text>
+    </view>
     <view class="profile-bottom-space"></view>
 </view>
 <tabbar tabbar="{{tabbar}}"></tabbar>
+<image-viewer id="imageViewer" bindaction="onViewerAction" />

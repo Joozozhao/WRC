@@ -46,7 +46,11 @@
     "pages/cropper/cropper",
     "pages/cropper2/cropper",
     "pages/results/results",
-    "pages/edituser/edituser"
+    "pages/addcertificate/addcertificate",
+    "pages/edituser/edituser",
+    "pages/privacy/privacy",
+    "pages/marathon/marathon",
+    "pages/marathondetail/marathondetail"
   ],
   "window": {
     "navigationStyle": "custom"
@@ -67,6 +71,10 @@
       {
         "pagePath": "pages/challenge/challenge",
         "text": "挑战"
+      },
+      {
+        "pagePath": "pages/memberdata/memberdata",
+        "text": "榜单"
       },
       {
         "pagePath": "pages/mydata/mydata",

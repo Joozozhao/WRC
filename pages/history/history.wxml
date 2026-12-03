@@ -23,7 +23,7 @@
       <text class="section-note">点击记录查看订单详情</text>
     </view>
 
-    <view class="history-state" wx:if="{{listState == 'guest'}}">
+    <view class="history-state" wx:if="{{listState == 'guest'}}" bindtap="goLogin">
       <text class="state-title">登录后查看兑换记录</text>
       <text class="state-copy">兑换订单会保存在你的账户中</text>
     </view>

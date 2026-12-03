@@ -130,6 +130,15 @@ Page({
     this.fetchOrders(true)
   },
 
+  goLogin: function () {
+    util.performLogin({
+      app: app,
+      onSuccess: () => {
+        this.onShow()
+      }
+    })
+  },
+
   onReachBottom: function () {
     if (this.data.listState === 'ready') this.fetchOrders(false)
   }

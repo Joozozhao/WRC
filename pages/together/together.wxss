@@ -106,13 +106,19 @@ page {
 }
 
 .level-label {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   flex: none;
-  padding: 2rpx 10rpx;
+  padding: 8rpx;
   border-radius: 999rpx;
   background: #edf6ed;
   color: #0c6246;
   font-size: 18rpx;
   font-weight: 750;
+  line-height: 1;
+  text-align: center;
+  box-sizing: border-box;
 }
 
 
@@ -129,12 +135,18 @@ page {
 }
 
 .state-tag {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   background: #f1f6ef;
   color: #2b5f44;
   font-size: 19rpx;
   font-weight: 600;
-  padding: 2rpx 12rpx;
+  padding: 8rpx;
   border-radius: 6rpx;
+  line-height: 1;
+  text-align: center;
+  box-sizing: border-box;
 }
 
 .member-action {

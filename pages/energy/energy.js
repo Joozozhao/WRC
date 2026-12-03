@@ -199,6 +199,11 @@ Page({
    * 前往登录
    */
   goLogin: function () {
-    wx.switchTab({ url: '../mydata/mydata' })
+    util.performLogin({
+      app: app,
+      onSuccess: () => {
+        this.onShow()
+      }
+    })
   }
 })

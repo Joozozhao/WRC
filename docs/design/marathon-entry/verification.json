@@ -1,0 +1,78 @@
+{
+  "date": "2026-11-17",
+  "route": "pages/index/index",
+  "model": "iPhone 17",
+  "cssViewport": {
+    "width": 402,
+    "height": 792
+  },
+  "deviceScreen": {
+    "width": 402,
+    "height": 874
+  },
+  "referencePixels": [
+    1722,
+    913
+  ],
+  "finalScreenshotPixels": [
+    660,
+    1434
+  ],
+  "finalModuleCrop": [
+    39,
+    171,
+    623,
+    446
+  ],
+  "actualModuleCrop": [
+    39,
+    171,
+    623,
+    406
+  ],
+  "densityNormalization": "Source and implementation cropped to module content and uniformly rescaled to width 712; simulator screenshot effective scale is 660/402, distinct from reported DPR 3.",
+  "actualOpenCount": 0,
+  "referenceStateCount": 4,
+  "referenceStateFixture": "Only in simulator page.setData; race ids/names matched selected design; no data-source edits.",
+  "actualStateRestored": "Observed with native accessibility tree after automated check.",
+  "checks": [
+    {
+      "target": "header count / preview button",
+      "state": "actual data",
+      "path": "pages/marathon/marathon",
+      "result": "passed"
+    },
+    {
+      "target": "footer CTA",
+      "state": "actual data",
+      "path": "pages/marathon/marathon",
+      "result": "passed"
+    },
+    {
+      "target": "xm-2027",
+      "state": "reference-state fixture",
+      "path": "pages/marathon/marathon?id=xm-2027",
+      "highlightedAndExpanded": true,
+      "result": "passed"
+    },
+    {
+      "target": "cq-2027",
+      "state": "reference-state fixture",
+      "path": "pages/marathon/marathon?id=cq-2027",
+      "highlightedAndExpanded": true,
+      "result": "passed"
+    },
+    {
+      "target": "wx-2027",
+      "state": "reference-state fixture",
+      "path": "pages/marathon/marathon?id=wx-2027",
+      "highlightedAndExpanded": true,
+      "result": "passed"
+    }
+  ],
+  "automationLimitation": "All five navigation assertions passed. The final metadata/capture phase returned a tool transport error after saving the reference-state screenshot. Actual-state restoration was independently confirmed through native UI; no claim of a complete console-error audit.",
+  "unitTests": {
+    "initial": "6/6 passed before shared event-data update",
+    "latest": "3/6 passed; remaining assertions require nonempty QR codes, at least one open event, and QR opening for an event whose QR was cleared."
+  }
+}

@@ -149,6 +149,10 @@
       },
       {
         "type": "folder",
+        "value": "wxParse"
+      },
+      {
+        "type": "folder",
         "value": ".git"
       },
       {
@@ -156,8 +160,8 @@
         "value": ".svn"
       },
       {
-        "type": "file",
-        "value": "images/.DS_Store"
+        "type": "suffix",
+        "value": ".DS_Store"
       },
       {
         "type": "file",
@@ -170,6 +174,70 @@
       {
         "type": "file",
         "value": "images/redesign/group-run-night-standalone.png"
+      },
+      {
+        "type": "file",
+        "value": "images/marathon/cq-2027.jpg"
+      },
+      {
+        "type": "file",
+        "value": "images/marathon/xm-2027.jpg"
+      },
+      {
+        "type": "file",
+        "value": "images/runner-tab.gif"
+      },
+      {
+        "type": "file",
+        "value": "images/runner-tab-female.gif"
+      },
+      {
+        "type": "file",
+        "value": "images/redesign/marathon-qr.png"
+      },
+      {
+        "type": "file",
+        "value": "images/redesign/marathon-qr.svg"
+      },
+      {
+        "type": "file",
+        "value": "images/redesign/qr-cq-2027.png"
+      },
+      {
+        "type": "file",
+        "value": "images/redesign/qr-jjh-2027.png"
+      },
+      {
+        "type": "file",
+        "value": "images/redesign/qr-sz-2026.png"
+      },
+      {
+        "type": "file",
+        "value": "images/redesign/qr-wh-2027.png"
+      },
+      {
+        "type": "file",
+        "value": "images/redesign/qr-wx-2027.png"
+      },
+      {
+        "type": "file",
+        "value": "images/redesign/qr-xm-2027.png"
+      },
+      {
+        "type": "file",
+        "value": "images/redesign/wrc-logo.svg"
+      },
+      {
+        "type": "file",
+        "value": "images/redesign/wrc-mark.svg"
+      },
+      {
+        "type": "file",
+        "value": "images/redesign/trophy-active.svg"
+      },
+      {
+        "type": "file",
+        "value": "images/redesign/arrow-forward.svg"
       }
     ],
     "include": []

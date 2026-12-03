@@ -23,6 +23,12 @@ Page({
     shoesArray: ['35', '36', '37', '38', '39', '40', '41', '42', '43', '44', '45'],
     headArray: ['50cm', '51cm', '52cm', '53cm', '54cm', '55cm', '56cm', '57cm', '58cm'],
     handArray: ['15cm', '16cm', '17cm', '18cm', '19cm', '20cm', '21cm'],
+    addressIndex: 0,
+    jacketIndex: 0,
+    trousersIndex: 0,
+    headIndex: 0,
+    handIndex: 0,
+    shoesIndex: 0,
     index: 0,
     endDate: now_date,
     accountInfo: ''
@@ -51,57 +57,51 @@ Page({
   // },
   //地区选择
   pickerSelected: function (e) {
-    var that = this
-    //为了让选择框有个默认值，    
-    that.setData({
+    var idx = Number(e.detail.value) || 0
+    this.setData({
       clas: '',
-      //拼的字符串传后台
-      address: that.data.addressArray[e.detail.value]
+      addressIndex: idx,
+      address: this.data.addressArray[idx]
     })
   },
   pickerJacket: function (e) {
-    var that = this
-    //为了让选择框有个默认值，    
-    that.setData({
+    var idx = Number(e.detail.value) || 0
+    this.setData({
       clas: '',
-      //拼的字符串传后台
-      jacket: that.data.jacketArray[e.detail.value]
+      jacketIndex: idx,
+      jacket: this.data.jacketArray[idx]
     })
   },
   pickerTrousers: function (e) {
-    var that = this
-    //为了让选择框有个默认值，    
-    that.setData({
+    var idx = Number(e.detail.value) || 0
+    this.setData({
       clas: '',
-      //拼的字符串传后台
-      trousers: that.data.trousersArray[e.detail.value]
+      trousersIndex: idx,
+      trousers: this.data.trousersArray[idx]
     })
   },
   pickerHead: function (e) {
-    var that = this
-    //为了让选择框有个默认值，    
-    that.setData({
+    var idx = Number(e.detail.value) || 0
+    this.setData({
       clas: '',
-      //拼的字符串传后台
-      headSize: that.data.headArray[e.detail.value]
+      headIndex: idx,
+      headSize: this.data.headArray[idx]
     })
   },
   pickerHand: function (e) {
-    var that = this
-    //为了让选择框有个默认值，    
-    that.setData({
+    var idx = Number(e.detail.value) || 0
+    this.setData({
       clas: '',
-      //拼的字符串传后台
-      handSize: that.data.handArray[e.detail.value]
+      handIndex: idx,
+      handSize: this.data.handArray[idx]
     })
   },
   pickerShoes: function (e) {
-    var that = this
-    //为了让选择框有个默认值  
-    that.setData({
+    var idx = Number(e.detail.value) || 0
+    this.setData({
       clas: '',
-      //拼的字符串传后台
-      shoes: that.data.shoesArray[e.detail.value]
+      shoesIndex: idx,
+      shoes: this.data.shoesArray[idx]
     })
   },
   loginout() {
@@ -109,30 +109,45 @@ Page({
       title: '提示',
       content: '您确定要退出登录吗',
       success: function (res) {
-        if (res.confirm) { //这里是点击了确定以后
-          wx.setStorageSync('userId', ''); //userId
-          wx.setStorageSync('openId', ''); //openId
-          app.globalData.userId='';
-          app.globalData.openId='';
-          var pages = getCurrentPages(); //获取页面栈
-          if (pages.length > 1) {
-            //上一个页面实例对象
-            var prePage = pages[pages.length - 2];
-            //调用上一个页面的onShow方法
-            prePage.onLoad()
-          }
+        if (res.confirm) {
+          wx.setStorageSync('userId', '');
+          wx.setStorageSync('openId', '');
+          app.globalData.userId = 0;
+          app.globalData.openId = '';
           wx.reLaunch({
-            url: '/pages/index/index', //跳去登录页
+            url: '/pages/index/index'
           })
-        } else { //这里是点击了取消以后
-          console.log('用户点击取消')
         }
       }
     })
   },
   onSubmit: function (e) {
-    var formatDate = e.detail.value
+    var formatDate = (e && e.detail && e.detail.value) || {}
     var userId = app.globalData.userId
+    if (!String(formatDate.name || '').trim()) {
+      wx.showToast({
+        title: '姓名不能为空!',
+        icon: 'none',
+        duration: 1500
+      })
+      return false
+    }
+    if (!this.data.sex) {
+      wx.showToast({
+        title: '请选择性别!',
+        icon: 'none',
+        duration: 1500
+      })
+      return false
+    }
+    if (!this.data.address) {
+      wx.showToast({
+        title: '地区不能为空!',
+        icon: 'none',
+        duration: 1500
+      })
+      return false
+    }
     var data = {
       userId: userId,
       mobile: formatDate.mobile,
@@ -147,33 +162,7 @@ Page({
       hand_size: formatDate.handSize
     }
     util.request('user/updateuser', 'POST', data, '数据加载中...', (res) => {
-      console.log(res)
-      if (res.data.success) {
-        if (formatDate.name == '') {
-          wx.showToast({
-            title: '姓名不能为空!',
-            icon: 'none',
-            duration: 1500
-          })
-          return false
-        }
-        if (this.data.sex == '') {
-          wx.showToast({
-            title: '请选择性别!',
-            icon: 'none',
-            duration: 1500
-          })
-          return false
-        }
-        if (this.data.address == '') {
-          wx.showToast({
-            title: '地区不能为空!',
-            icon: 'none',
-            duration: 1500
-          })
-          return false
-        }
-
+      if (res && res.data && res.data.success) {
         wx.showToast({
           title: '保存成功',
           icon: 'success',
@@ -186,7 +175,7 @@ Page({
         }, 1500)
       } else {
         wx.showToast({
-          title: res.data.error,
+          title: (res && res.data && res.data.error) || '保存失败，请重试',
           icon: 'none',
           duration: 1500
         })
@@ -246,31 +235,51 @@ Page({
   },
   editUrl: function(){
     wx.navigateTo({
-      url: '../edituser/edituser?avatarurl='+this.data.avatarUrl
+      url: '../edituser/edituser?avatarurl=' + encodeURIComponent(this.data.avatarUrl || '') + '&nickname=' + encodeURIComponent(this.data.nickName || '')
     })
+  },
+  syncPickerIndices: function (user) {
+    const patch = {}
+    const pairs = [
+      ['address', 'addressArray', 'addressIndex'],
+      ['jacket', 'jacketArray', 'jacketIndex'],
+      ['trousers', 'trousersArray', 'trousersIndex'],
+      ['headSize', 'headArray', 'headIndex'],
+      ['handSize', 'handArray', 'handIndex'],
+      ['shoes', 'shoesArray', 'shoesIndex']
+    ]
+    pairs.forEach(([valueKey, arrayKey, indexKey]) => {
+      const list = this.data[arrayKey] || []
+      const idx = list.indexOf(user[valueKey])
+      patch[indexKey] = idx >= 0 ? idx : 0
+    })
+    this.setData(patch)
   },
   initInfor: function (e) {
     var that = this
     var userId = app.globalData.userId
+    if (!userId || userId <= 0) return
     var data = {
       id: userId
     }
     util.request('user/get', 'POST', data, '数据加载中...', (res) => {
-      if (res.data.success) {
-        that.setData({
-          nickName: res.data.data.nick_name,
-          mobile: res.data.data.mobile,
-          name: res.data.data.name,
-          sex: res.data.data.sex,
-          birthday: res.data.data.birthday,
-          address: res.data.data.address,
-          trousers: res.data.data.trousers,
-          jacket: res.data.data.jacket,
-          headSize: res.data.data.head_size,
-          handSize: res.data.data.hand_size,
-          shoes: res.data.data.shoe_size
-        })
-        console.log(res.data.data)
+      if (res && res.data && res.data.success && res.data.data) {
+        var user = res.data.data
+        var nextState = {
+          nickName: user.nick_name,
+          mobile: user.mobile,
+          name: user.name,
+          sex: user.sex,
+          birthday: user.birthday,
+          address: user.address,
+          trousers: user.trousers,
+          jacket: user.jacket,
+          headSize: user.head_size,
+          handSize: user.hand_size,
+          shoes: user.shoe_size
+        }
+        that.setData(nextState)
+        that.syncPickerIndices(nextState)
       }
     })
   }

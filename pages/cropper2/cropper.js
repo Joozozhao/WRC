@@ -1,5 +1,5 @@
 // pages/cropper2/cropper.js
-import WeCropper from './we-cropper.js'
+import WeCropper from '../cropper/we-cropper.js'
 const app = getApp()
 const util = require('../../utils/util.js')
 const device = wx.getSystemInfoSync()

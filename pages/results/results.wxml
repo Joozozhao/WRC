@@ -1,77 +1,242 @@
 <site-header show-back="{{true}}" back-url="/pages/mydata/mydata"></site-header>
-<!-- WRC Marathon Archive: 我的马历 -->
-<view class="results-page">
-  <view class="results-header">
-    <text class="eyebrow">WRC · MARATHON ARCHIVE</text>
-    <text class="page-title">我的马历</text>
-    <text class="page-subtitle">每一次冲线，都是对坚持最好的奖赏</text>
-
-    <view class="notice-bar" wx:if="{{syncDate}}">
-      <text class="notice-tag">同步</text>
-      <text class="notice-text">成绩同步截止至 {{syncDate}} · 如有遗漏可在跑友群反馈</text>
+<!-- WRC Marathon Archive: 我的马历（对齐一级菜单版式与赛事卡片层级） -->
+<view class="results-page page-enter-motion">
+  <!-- 一级菜单同款头部 Hero -->
+  <view class="results-hero">
+    <view class="results-hero-main">
+      <view class="results-hero-copy">
+        <text class="results-eyebrow">WRC · MARATHON ARCHIVE</text>
+        <text class="results-title">我的马历，<text class="results-title-break">越跑越远。</text></text>
+        <view class="results-title-line"></view>
+      </view>
+      <view wx:if="{{heroAlbum.length > 0}}" class="hero-fan-album count-{{heroAlbum.length}}" aria-label="成绩证书相册">
+        <view
+          wx:for="{{heroAlbum}}"
+          wx:key="proofKey"
+          class="hero-fan-card is-{{item.slot}} {{item.isPb ? 'is-pb' : ''}}"
+          data-proof-key="{{item.proofKey}}"
+          bindtap="openHeroAlbum"
+          hover-class="hero-fan-card-hover"
+          role="button"
+          aria-label="查看{{item.marathonName}}成绩证书">
+          <view class="hero-fan-photo-box">
+            <image class="hero-fan-photo" src="{{item.proofImage}}" mode="aspectFill" lazy-load="true"></image>
+          </view>
+          <view class="hero-fan-chin {{item.isPb ? 'is-pb' : ''}}">
+            <text wx:if="{{item.isPb}}" class="hero-fan-star">★</text>
+            <text class="hero-fan-label">{{item.marathonName}}</text>
+          </view>
+        </view>
+      </view>
     </view>
+    <text class="results-intro">每一次冲线，都是对坚持最好的奖赏。</text>
+  </view>
 
-    <!-- 汇总统计卡片 -->
-    <view class="stats-card-grid">
-      <view class="stat-card">
-        <text class="stat-number">{{dataTotal}}</text>
-        <text class="stat-label">完赛总场次</text>
+  <!-- 深松绿汇总仪表卡片（对齐“我的”页面 summary 视觉体系） -->
+  <view class="archive-summary">
+    <view class="archive-summary-glow" aria-hidden="true"></view>
+    <view class="archive-summary-head">
+      <text class="archive-summary-kicker">累计完赛</text>
+      <text class="archive-summary-en">OFFICIAL FINISHES</text>
+    </view>
+    <view class="archive-summary-body">
+      <view class="archive-summary-hero">
+        <view class="archive-summary-main">
+          <text class="archive-summary-number">{{dataTotal}}</text>
+          <text class="archive-summary-unit">场</text>
+        </view>
+        <text class="archive-summary-sub">官方与证书完赛</text>
       </view>
-      <view class="stat-card">
-        <text class="stat-number highlight">{{wholeTotal}}</text>
-        <text class="stat-label">全程马拉松</text>
+      <view class="archive-summary-divider" aria-hidden="true"></view>
+      <view class="archive-summary-stats">
+        <view class="archive-summary-stat">
+          <view class="archive-stat-meta">
+            <view class="archive-stat-dot is-full" aria-hidden="true"></view>
+            <text class="archive-stat-label">全程马拉松</text>
+          </view>
+          <view class="archive-stat-num">
+            <text class="archive-stat-value is-accent">{{wholeTotal}}</text>
+            <text class="archive-stat-unit">场</text>
+          </view>
+        </view>
+        <view class="archive-summary-stat">
+          <view class="archive-stat-meta">
+            <view class="archive-stat-dot is-half" aria-hidden="true"></view>
+            <text class="archive-stat-label">半程马拉松</text>
+          </view>
+          <view class="archive-stat-num">
+            <text class="archive-stat-value">{{halfTotal}}</text>
+            <text class="archive-stat-unit">场</text>
+          </view>
+        </view>
+        <view class="archive-summary-stat" wx:if="{{otherTotal > 0}}">
+          <view class="archive-stat-meta">
+            <view class="archive-stat-dot is-other" aria-hidden="true"></view>
+            <text class="archive-stat-label">其他项目</text>
+          </view>
+          <view class="archive-stat-num">
+            <text class="archive-stat-value">{{otherTotal}}</text>
+            <text class="archive-stat-unit">场</text>
+          </view>
+        </view>
       </view>
-      <view class="stat-card">
-        <text class="stat-number">{{halfTotal}}</text>
-        <text class="stat-label">半程马拉松</text>
+    </view>
+    <view class="archive-summary-ratio" aria-hidden="true">
+      <block wx:if="{{dataTotal > 0}}">
+        <view wx:if="{{wholeTotal > 0}}" class="archive-summary-accent archive-ratio-seg" style="flex: {{wholeTotal}};"></view>
+        <view wx:if="{{halfTotal > 0}}" class="archive-ratio-half archive-ratio-seg" style="flex: {{halfTotal}};"></view>
+        <view wx:if="{{otherTotal > 0}}" class="archive-ratio-other archive-ratio-seg" style="flex: {{otherTotal}};"></view>
+      </block>
+      <view wx:else class="archive-summary-accent is-empty"></view>
+    </view>
+    <view wx:if="{{ownArchive}}"
+          class="archive-cert-banner is-interactive"
+          bindtap="openAddCertificate"
+          hover-class="archive-cert-banner-hover"
+          role="button"
+          aria-label="上传完赛证书自动识别成绩">
+      <view class="archive-cert-icon-box" aria-hidden="true">
+        <image class="archive-cert-icon" src="/images/redesign/cert-scan.svg" mode="aspectFit"></image>
       </view>
+      <view class="archive-cert-copy">
+        <text class="archive-cert-title">上传证书 · 自动识别成绩</text>
+        <text class="archive-cert-desc">相册或拍照上传，自动收录至马历</text>
+      </view>
+      <view class="archive-cert-cta">
+        <text class="archive-cert-cta-text">去上传</text>
+        <text class="archive-cert-cta-arrow" aria-hidden="true">→</text>
+      </view>
+    </view>
+    <view wx:else class="archive-cert-banner is-readonly">
+      <view class="archive-cert-tag">证书识别</view>
+      <text class="archive-cert-readonly-text">完赛成绩由官方赛事与上传证书识别收录</text>
     </view>
   </view>
 
-  <!-- 赛事列表 -->
+  <!-- 一级菜单同款分区标题 -->
+  <view class="archive-section-head">
+    <view class="archive-section-copy">
+      <view class="archive-section-title-row">
+        <text class="archive-section-title">完赛档案</text>
+        <text class="archive-section-count" wx:if="{{marathons.length}}">{{marathons.length}} 场已加载</text>
+      </view>
+      <text class="archive-section-note" wx:if="{{!ownArchive || !marathons.length}}">官方赛事与完赛证书识别记录</text>
+    </view>
+    <view wx:if="{{ownArchive}}"
+          class="archive-add-btn"
+          bindtap="openAddCertificate"
+          hover-class="archive-add-btn-hover"
+          role="button"
+          aria-label="添加成绩证书">
+      <text>＋ 添加证书</text>
+    </view>
+  </view>
+
+  <!-- 赛事卡片列表 -->
   <view class="race-list" wx:if="{{marathons.length > 0}}">
-    <block wx:for="{{marathons}}" wx:key="index">
-      <view class="race-card">
-        <!-- 头部：赛事名称与标签 -->
-        <view class="race-card-head">
-          <view class="race-title-wrap">
-            <text class="race-title">{{item.marathon_name}}</text>
+    <block wx:for="{{marathons}}" wx:key="proofKey">
+      <view id="race-result-{{index}}" class="race-card is-{{item.raceCategory}} {{item.isPb ? 'is-pb' : ''}} {{item.hasPortrait ? 'has-portrait' : ''}} {{focusedRecord === item.proofKey ? 'race-card-focused' : ''}}">
+        <view class="race-card-accent" aria-hidden="true"></view>
+        <view class="race-card-inner">
+          <!-- 顶部标签与比赛日期 -->
+          <view class="race-meta-row">
             <view class="race-tags">
-              <text class="race-tag" wx:if="{{item.events_type}}">{{item.events_type}}</text>
-              <text class="race-tag-project" wx:if="{{item.project_type}}">{{item.project_type}}</text>
+              <view class="race-tag-project is-{{item.raceCategory}}" wx:if="{{item.raceTypeLabel}}">{{item.raceTypeLabel}}</view>
+              <view class="race-tag" wx:if="{{item.events_type}}">{{item.events_type}}</view>
+              <view class="pb-badge" wx:if="{{item.isPb}}">
+                <text class="pb-star">★</text>
+                <text class="pb-text">PB</text>
+              </view>
+            </view>
+            <text class="race-date-text" wx:if="{{item.raceDateDisplay}}">{{item.raceDateDisplay}}</text>
+          </view>
+
+          <!-- 赛事标题与详细数据点击指示 -->
+          <view class="race-title-row">
+            <text class="race-title">{{item.marathon_name}}</text>
+            <view wx:if="{{item.splitCount > 0}}"
+                  class="race-detail-trigger {{expandedSplits[item.proofKey] ? 'is-open' : ''}}"
+                  bindtap="toggleSplits"
+                  data-record-key="{{item.proofKey}}"
+                  hover-class="race-detail-trigger-hover"
+                  role="button"
+                  aria-expanded="{{!!expandedSplits[item.proofKey]}}"
+                  aria-label="{{expandedSplits[item.proofKey] ? '收起' : '查看'}}{{item.marathon_name}}详细分段数据">
+              <text class="race-detail-trigger-text">{{expandedSplits[item.proofKey] ? '收起' : '详情'}}</text>
+              <view class="split-arrow {{expandedSplits[item.proofKey] ? 'split-arrow-open' : ''}}" aria-hidden="true"></view>
             </view>
           </view>
-          <view class="pb-badge" wx:if="{{item.is_pb == 1}}">
-            <text class="pb-star">★</text>
-            <text class="pb-text">PB 个人最佳</text>
-          </view>
-        </view>
 
-        <!-- 比赛日期 -->
-        <view class="race-meta-line" wx:if="{{item.playing_time}}">
-          <text class="race-meta-icon">📅</text>
-          <text class="race-meta-date">比赛日期：{{item.playing_time}}</text>
-        </view>
+          <!-- 成绩主面板（净计时 / 枪声 / 均配 / 成绩证书） -->
+          <view class="score-board {{item.isPb ? 'is-pb-board' : ''}}">
+            <view class="score-main-col"
+                  bindtap="{{item.splitCount > 0 ? 'toggleSplits' : ''}}"
+                  data-record-key="{{item.proofKey}}">
+              <view class="score-kicker-row">
+                <text class="score-kicker">{{item.primaryScoreLabel}}</text>
+                <view class="score-pace-chip" wx:if="{{item.avgPace}}">均配 {{item.avgPace}}</view>
+              </view>
+              <text class="score-hero-value">{{item.primaryScore}}</text>
+              <view class="score-sub-row" wx:if="{{item.secondaryScore}}">
+                <text class="score-sub-label">枪声计时</text>
+                <text class="score-sub-value">{{item.secondaryScore}}</text>
+              </view>
+            </view>
 
-        <!-- 成绩高亮面板 -->
-        <view class="score-highlight-panel">
-          <view class="score-col primary">
-            <text class="score-value">{{item.accurate_score || "—"}}</text>
-            <text class="score-label">净计时 · 芯片成绩</text>
+            <block wx:if="{{item.mediaCount > 0}}">
+              <view class="race-proof-deck count-{{item.mediaCount}} {{item.hasPortrait ? 'has-portrait' : ''}} {{ownArchive && item.mediaCount === 1 ? 'has-add-ghost' : ''}}"
+                    data-proof-key="{{item.proofKey}}"
+                    bindtap="openProof"
+                    bindlongpress="{{ownArchive ? 'manageProof' : ''}}"
+                    role="button"
+                    aria-label="查看{{item.marathon_name}}{{item.mediaCount > 1 ? (' ' + item.mediaCount + '张照片') : item.mediaFrontLabel}}">
+                <view wx:for="{{item.mediaItems}}"
+                      wx:for-item="media"
+                      wx:key="type"
+                      class="race-proof-card is-{{media.slot}} {{media.slot === 'front' ? 'race-proof-slot' : ''}} {{media.type === 'portrait' ? 'is-portrait-breakout' : ''}}"
+                      data-proof-key="{{item.proofKey}}"
+                      data-media-type="{{media.type}}"
+                      catchtap="openProof">
+                  <image class="race-proof-image" src="{{media.url}}" mode="aspectFill" lazy-load="true"></image>
+                  <view wx:if="{{media.slot !== 'front' && media.type === 'portrait'}}" class="race-proof-portrait-badge">美照</view>
+                  <view wx:if="{{media.slot === 'front' && item.mediaCount > 1}}" class="race-proof-count-badge">{{item.mediaCount}}图</view>
+                  <view wx:if="{{media.slot === 'front'}}" class="race-proof-caption">{{media.label}}</view>
+                </view>
+                <view wx:if="{{ownArchive && item.mediaCount === 1}}"
+                      class="race-proof-card is-mid is-add-ghost"
+                      data-proof-key="{{item.proofKey}}"
+                      catchtap="addMissingPhoto"
+                      hover-class="race-proof-ghost-hover"
+                      role="button"
+                      aria-label="补充{{item.marathon_name}}打卡截图或赛场美照">
+                  <view class="race-proof-ghost-edge">
+                    <text class="race-proof-ghost-plus" aria-hidden="true">＋</text>
+                    <text class="race-proof-ghost-label">补图</text>
+                  </view>
+                </view>
+              </view>
+            </block>
+            <view wx:elif="{{ownArchive && item.hasScore}}"
+                  class="race-proof-slot race-proof-add {{busyRecord ? 'race-proof-busy' : ''}}"
+                  data-proof-key="{{item.proofKey}}"
+                  bindtap="addProof"
+                  bindlongpress="manageProof"
+                  role="button"
+                  aria-disabled="{{!!busyRecord}}"
+                  aria-label="上传{{item.marathon_name}}照片">
+              <text class="race-proof-plus" wx:if="{{busyRecord !== item.proofKey}}" aria-hidden="true">＋</text>
+              <text class="race-proof-add-text">{{busyRecord === item.proofKey ? '上传中…' : '成绩证书'}}</text>
+            </view>
           </view>
-          <view class="score-divider"></view>
-          <view class="score-col secondary">
-            <text class="score-value-sub">{{item.gunshot_score || "—"}}</text>
-            <text class="score-label">枪声计时 · 发枪成绩</text>
-          </view>
-        </view>
 
-        <!-- 分段计时表格 -->
-        <view class="split-section" wx:if="{{item.detail_km && item.detail_km.length > 0}}">
-          <view class="split-title">分段成绩记录</view>
-          <view class="split-table-wrap">
-            <block wx:for="{{item.detail_km}}" wx:key="splitIndex" wx:for-item="splitGroup">
-              <scroll-view scroll-x="true" class="split-scroll" enable-flex="true">
+          <!-- 分段计时展开面板 -->
+          <view class="split-table-wrap fade-slide-enter" wx:if="{{item.splitCount > 0 && expandedSplits[item.proofKey]}}">
+            <view class="split-table-head">
+              <text class="split-table-title">分段计时</text>
+              <text class="split-table-count">共 {{item.splitCount}} 个计时点</text>
+            </view>
+            <block wx:for="{{item.detail_km}}" wx:key="index" wx:for-item="splitGroup">
+              <scroll-view scroll-x="true" class="split-scroll" enable-flex="true" show-scrollbar="{{false}}">
                 <view class="split-columns">
                   <view class="split-col" wx:for="{{splitGroup.name}}" wx:key="*this" wx:for-index="nameIdx">
                     <text class="split-km">{{item}}</text>
@@ -85,23 +250,34 @@
       </view>
     </block>
 
-    <!-- 底部状态 -->
+    <!-- 列表底部状态 -->
     <view class="list-footer">
       <text wx:if="{{loading}}">正在加载更多赛事记录…</text>
-      <text wx:elif="{{!hasMore}}">已经到底了 · 共 {{marathons.length}} 场完赛记录</text>
+      <text wx:elif="{{loadError}}" class="list-footer-retry" bindtap="retryRecords" role="button">成绩加载失败，点击重试 →</text>
+      <text wx:elif="{{!hasMore}}">已经看到全部 {{marathons.length}} 场完赛记录</text>
     </view>
   </view>
 
-  <!-- 空状态 -->
-  <view class="empty-block" wx:elif="{{loaded && marathons.length === 0}}">
-    <view class="empty-mark">🏅</view>
-    <text class="empty-title">暂无马拉松完赛记录</text>
-    <text class="empty-desc">参加官方认证马拉松赛事并完赛后，成绩将同步展示在此处</text>
+  <!-- 加载失败态（对齐一级菜单卡片空态） -->
+  <view wx:elif="{{loadError}}" class="archive-state-card" bindtap="retryRecords" role="button">
+    <view class="archive-state-symbol">!</view>
+    <text class="archive-state-title">成绩暂时无法加载</text>
+    <text class="archive-state-copy">请检查网络连接后重新读取你的马历档案。</text>
+    <text class="archive-state-action">重新加载 →</text>
   </view>
 
-  <!-- 加载骨架状态 -->
-  <view class="loading-block" wx:elif="{{loading && !loaded}}">
+  <!-- 空状态 -->
+  <view class="archive-state-card" wx:elif="{{loaded && marathons.length === 0}}">
+    <view class="archive-state-symbol">◎</view>
+    <text class="archive-state-title">下一场冲线，正在路上</text>
+    <text class="archive-state-copy">{{ownArchive ? '上传官方完赛证书，即可自动识别赛事信息与完赛成绩并收录到你的马历。' : '参加官方认证马拉松赛事并上传完赛证书后，成绩将展示在这里。'}}</text>
+    <text wx:if="{{ownArchive}}" class="archive-state-action" bindtap="openAddCertificate" role="button">上传首张成绩证书 →</text>
+  </view>
+
+  <!-- 首次加载态 -->
+  <view class="archive-loading-card" wx:elif="{{loading && !loaded}}">
     <view class="loading-spinner"></view>
-    <text class="loading-text">正在读取马历数据…</text>
+    <text class="loading-text">正在读取马历档案…</text>
   </view>
 </view>
+<image-viewer id="imageViewer" bindaction="onViewerAction" />

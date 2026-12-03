@@ -48,7 +48,7 @@
         </view>
         <view class="form-row">
           <text class="row-label">常跑地区</text>
-          <picker mode="selector" range="{{addressArray}}" bindchange="pickerSelected" value="{{address}}" class="row-picker">
+          <picker mode="selector" range="{{addressArray}}" bindchange="pickerSelected" value="{{addressIndex}}" class="row-picker">
             <view class="picker-value {{address ? '' : 'row-placeholder'}}">
               {{address || '请选择地区'}} <text class="picker-arrow">▾</text>
             </view>
@@ -67,7 +67,7 @@
       <view class="form-card">
         <view class="form-row">
           <text class="row-label">上衣尺码</text>
-          <picker mode="selector" range="{{jacketArray}}" bindchange="pickerJacket" value="{{jacket}}" class="row-picker">
+          <picker mode="selector" range="{{jacketArray}}" bindchange="pickerJacket" value="{{jacketIndex}}" class="row-picker">
             <view class="picker-value {{jacket ? '' : 'row-placeholder'}}">
               {{jacket || '请选择'}} <text class="picker-arrow">▾</text>
             </view>
@@ -76,7 +76,7 @@
         </view>
         <view class="form-row">
           <text class="row-label">裤子尺码</text>
-          <picker mode="selector" range="{{trousersArray}}" bindchange="pickerTrousers" value="{{trousers}}" class="row-picker">
+          <picker mode="selector" range="{{trousersArray}}" bindchange="pickerTrousers" value="{{trousersIndex}}" class="row-picker">
             <view class="picker-value {{trousers ? '' : 'row-placeholder'}}">
               {{trousers || '请选择'}} <text class="picker-arrow">▾</text>
             </view>
@@ -85,7 +85,7 @@
         </view>
         <view class="form-row">
           <text class="row-label">头围</text>
-          <picker mode="selector" range="{{headArray}}" bindchange="pickerHead" value="{{headSize}}" class="row-picker">
+          <picker mode="selector" range="{{headArray}}" bindchange="pickerHead" value="{{headIndex}}" class="row-picker">
             <view class="picker-value {{headSize ? '' : 'row-placeholder'}}">
               {{headSize || '请选择'}} <text class="picker-arrow">▾</text>
             </view>
@@ -94,7 +94,7 @@
         </view>
         <view class="form-row">
           <text class="row-label">手长</text>
-          <picker mode="selector" range="{{handArray}}" bindchange="pickerHand" value="{{handSize}}" class="row-picker">
+          <picker mode="selector" range="{{handArray}}" bindchange="pickerHand" value="{{handIndex}}" class="row-picker">
             <view class="picker-value {{handSize ? '' : 'row-placeholder'}}">
               {{handSize || '请选择'}} <text class="picker-arrow">▾</text>
             </view>
@@ -103,7 +103,7 @@
         </view>
         <view class="form-row">
           <text class="row-label">跑鞋尺码</text>
-          <picker mode="selector" range="{{shoesArray}}" bindchange="pickerShoes" value="{{shoes}}" class="row-picker">
+          <picker mode="selector" range="{{shoesArray}}" bindchange="pickerShoes" value="{{shoesIndex}}" class="row-picker">
             <view class="picker-value {{shoes ? '' : 'row-placeholder'}}">
               {{shoes || '请选择'}} <text class="picker-arrow">▾</text>
             </view>
@@ -118,6 +118,7 @@
       <button class="action-btn btn-cancel" bindtap="cancle">取消</button>
       <button class="action-btn btn-save" form-type="submit">保存资料</button>
     </view>
+    <view class="logout-btn" bindtap="loginout" hover-class="logout-btn-hover" role="button" aria-label="退出当前账号">退出当前账号</view>
     <view class="version-tip" wx:if="{{versionNumber}}">WRC 版本号：{{versionNumber}}</view>
   </view>
 </form>

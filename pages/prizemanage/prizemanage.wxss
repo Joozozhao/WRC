@@ -14,7 +14,7 @@ page { background: #fbfcf9; color: #072f27; font-family: -apple-system, BlinkMac
 .pm-info { flex: 1; min-width: 0; }
 .pm-name { color: #153d31; font-size: 29rpx; font-weight: 750; line-height: 1.4; }
 .pm-badges { display: flex; flex-wrap: wrap; margin-top: 8rpx; }
-.pm-badge { margin: 0 12rpx 8rpx 0; padding: 4rpx 16rpx; border-radius: 20rpx; background: #edf5dd; color: #0b503b; font-size: 21rpx; font-weight: 700; }
+.pm-badge { display: inline-flex; align-items: center; justify-content: center; margin: 0 12rpx 8rpx 0; padding: 8rpx; border-radius: 20rpx; background: #edf5dd; color: #0b503b; font-size: 21rpx; font-weight: 700; line-height: 1; text-align: center; box-sizing: border-box; }
 .pm-specs { margin-top: 6rpx; color: #718078; font-size: 22rpx; line-height: 1.6; }
 .pm-spec-name { color: #345747; font-weight: 750; }
 .pm-spec-detail { display: flex; flex-wrap: wrap; }

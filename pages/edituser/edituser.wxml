@@ -19,7 +19,7 @@
     <view class="eu-card">
       <view class="eu-row">
         <text class="eu-label">昵称</text>
-        <input type="nickname" class="eu-input" name="nickname" placeholder="请输入昵称" placeholder-class="eu-ph" />
+        <input type="nickname" value="{{nickName}}" class="eu-input" name="nickname" placeholder="请输入昵称" placeholder-class="eu-ph" />
       </view>
     </view>
 

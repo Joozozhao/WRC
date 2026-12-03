@@ -1,0 +1,11 @@
+{
+  "usingComponents": {
+    "site-header": "/components/site-header/site-header"
+  },
+  "navigationStyle": "custom",
+  "backgroundTextStyle": "dark",
+  "navigationBarBackgroundColor": "#fbfcf9",
+  "navigationBarTitleText": "微网跑团 WRC 隐私协议",
+  "navigationBarTextStyle": "black",
+  "backgroundColor": "#fbfcf9"
+}

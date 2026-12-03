@@ -107,13 +107,18 @@ page {
 }
 
 .profile-duty-tag {
-  padding: 2rpx 12rpx;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8rpx;
   border-radius: 12rpx;
   background: #d9ff3f;
   color: #062b23;
   font-size: 20rpx;
   font-weight: 750;
-  line-height: 1.3;
+  line-height: 1;
+  text-align: center;
+  box-sizing: border-box;
 }
 
 .profile-asset-buttons {

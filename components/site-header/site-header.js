@@ -23,9 +23,9 @@ Component({
       const statusBarHeight = system.statusBarHeight || 20
       const menuTop = menu && menu.top ? menu.top : statusBarHeight + 6
       const barHeight = menu && menu.height ? menu.height : 32
-      // Only the four primary tab pages keep the brand logo + avatar;
+      // Only the five primary tab pages keep the brand logo + avatar;
       // every other page shows the rounded back button alone.
-      const mainPages = ['pages/index/index', 'pages/activity/activity', 'pages/challenge/challenge', 'pages/mydata/mydata']
+      const mainPages = ['pages/index/index', 'pages/activity/activity', 'pages/challenge/challenge', 'pages/memberdata/memberdata', 'pages/mydata/mydata']
       const pages = getCurrentPages ? getCurrentPages() : []
       const route = pages && pages.length ? (pages[pages.length - 1].route || '') : ''
       const basicBackMode = !!this.data.showBack

@@ -1,0 +1,71 @@
+<site-header show-back="{{true}}" back-url="/pages/index/index"></site-header>
+<view class="marathon-page {{pageMotion ? 'page-enter-motion' : ''}}">
+  <view class="marathon-hero">
+    <text class="marathon-title">马拉松预告与报名</text>
+    <view class="marathon-title-line"></view>
+  </view>
+
+  <view class="recommendation-admin" wx:if="{{canManageRecommendations}}">
+    <view class="recommendation-admin-head">
+      <text>首页推荐 {{recommendationLoading ? '读取中' : recommendationCount + ' / 3'}}</text>
+      <text class="recommendation-mode">{{recommendationLocalOnly ? '本机预览' : '共享推荐'}}</text>
+    </view>
+    <text class="recommendation-retry" wx:if="{{recommendationLoadError}}" bindtap="refreshRecommendationState" role="button">推荐读取失败，点击重试</text>
+  </view>
+
+  <scroll-view class="filter-scroll" scroll-x="{{true}}" show-scrollbar="{{false}}">
+    <view class="filter-row" role="tablist">
+      <view
+        wx:for="{{filterOptions}}"
+        wx:key="key"
+        class="filter-pill {{activeFilter === item.key ? 'is-active' : ''}}"
+        data-key="{{item.key}}"
+        bindtap="switchFilter"
+        hover-class="marathon-touch"
+        role="tab"
+        aria-selected="{{activeFilter === item.key}}">
+        <text>{{item.label}}</text>
+      </view>
+    </view>
+  </scroll-view>
+
+  <text class="result-count">共 {{events.length}} 场赛事</text>
+  <view class="marathon-list" wx:if="{{events.length}}">
+    <view wx:for="{{events}}" wx:key="id" class="marathon-card">
+      <view
+        class="card-link"
+        data-id="{{item.id}}"
+        bindtap="openDetail"
+        hover-class="marathon-touch"
+        role="button"
+        aria-label="查看{{item.name}}详情">
+        <view class="card-main">
+          <text class="card-title">{{item.name}}</text>
+          <text class="card-meta">{{item.raceDate}}</text>
+          <text class="card-meta">{{item.location}}</text>
+          <view class="card-tags">
+            <text wx:for="{{item.projectTypes}}" wx:for-item="project" wx:key="*this" class="project-tag">{{project}}</text>
+          </view>
+          <text class="card-status {{item.status === 'open' ? 'is-open' : ''}}">{{item.statusText}}</text>
+        </view>
+        <view class="card-arrow" aria-hidden="{{true}}"></view>
+      </view>
+      <view class="recommendation-actions" wx:if="{{canManageRecommendations}}">
+        <view
+          class="recommendation-button {{item.isRecommended ? 'is-recommended' : ''}} {{recommendationLoading || recommendationPendingId || !item.hasRecommendationPoster ? 'is-disabled' : ''}}"
+          data-id="{{item.id}}"
+          catchtap="toggleRecommendation"
+          hover-class="marathon-touch"
+          role="button"
+          aria-label="{{item.isRecommended ? '取消推荐' : '推荐到首页'}}{{item.shortName}}"
+          aria-disabled="{{recommendationLoading || !!recommendationPendingId || !item.hasRecommendationPoster}}">
+          <text>{{recommendationPendingId === item.id ? '保存中' : (item.isRecommended ? '已推荐 · 取消' : (item.hasRecommendationPoster ? '推荐到首页' : '待配海报'))}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+  <view class="empty-block" wx:else>
+    <text class="empty-title">暂无符合条件的赛事</text>
+    <text class="empty-desc">可切换筛选条件查看其他赛事</text>
+  </view>
+</view>

@@ -229,23 +229,35 @@ page {
 }
 
 .member-level-label {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   flex: none;
-  padding: 2rpx 10rpx;
+  padding: 8rpx;
   border-radius: 999rpx;
   color: #0c6246;
   background: #edf6ed;
   font-size: 18rpx;
   font-weight: 750;
+  line-height: 1;
+  text-align: center;
+  box-sizing: border-box;
 }
 
 
 .duty-tag {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   background: #072f27;
   color: #d9ff3f;
   font-size: 19rpx;
   font-weight: 600;
-  padding: 2rpx 12rpx;
+  padding: 8rpx;
   border-radius: 6rpx;
+  line-height: 1;
+  text-align: center;
+  box-sizing: border-box;
 }
 
 .member-id {

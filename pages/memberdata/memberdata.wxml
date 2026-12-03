@@ -1,19 +1,119 @@
-<site-header show-back="{{true}}" back-url="/pages/mydata/mydata"></site-header>
-<view class="ranking-page">
+<site-header bindprofiletap="openMyPage"></site-header>
+<view class="ranking-page {{pageMotion ? 'page-enter-motion' : ''}}">
   <view class="ranking-head">
-    <text class="eyebrow">WRC · RUNNING COMMUNITY</text>
-    <text class="page-title">跑量排行榜</text>
-    <text class="page-note">和跑友一起，把每一步都跑进记录里</text>
-    <view class="sort-tabs">
-      <view wx:for="{{tabs}}" wx:key="sort" class="sort-tab {{activeIndex === index ? 'active' : ''}}" data-index="{{index}}" bindtap="choose">
-        {{item.label}}
+    <text class="eyebrow">WRC · EVERY STEP COUNTS</text>
+    <view class="ranking-head-main">
+      <view class="ranking-head-copy">
+        <text class="page-title">每一步，<text class="page-title-break">都算数。</text></text>
+        <view class="page-title-line"></view>
+      </view>
+      <view wx:if="{{hasGoalForecast && activeGoal}}" class="hero-goal-card is-ready theme-{{activeGoal.theme}} {{runnerHopPhase === 'hop-a' ? 'swap-a' : (runnerHopPhase === 'hop-b' ? 'swap-b' : '')}}" aria-label="{{activeGoal.badgeLabel}} {{activeGoal.fullTargetText}}">
+        <view class="hero-goal-accent" aria-hidden="true"></view>
+        <view class="hero-goal-inner">
+          <view class="hero-goal-top">
+            <view class="hero-goal-badge">
+              <view class="hero-goal-live-dot" aria-hidden="true"></view>
+              <text>{{activeGoal.badgeLabel}}</text>
+            </view>
+            <text class="hero-goal-pct">{{activeGoal.pctText}}</text>
+          </view>
+          <view class="hero-goal-value-row">
+            <text class="hero-goal-value">{{activeGoal.heroValueText}}</text>
+            <text wx:if="{{activeGoal.unitText}}" class="hero-goal-unit">{{activeGoal.unitText}}</text>
+          </view>
+          <text class="hero-goal-current">{{activeGoal.heroCurrentText}}</text>
+          <text class="hero-goal-hint">{{activeGoal.heroHintText}}</text>
+          <view class="hero-goal-track" aria-hidden="true">
+            <view class="hero-goal-fill" style="width: {{activeGoal.progressPct}}%;">
+              <view class="hero-goal-shine"></view>
+            </view>
+          </view>
+        </view>
+      </view>
+      <view wx:elif="{{userId > 0 && goalStatsLoading}}" class="hero-goal-card is-loading">
+        <view class="hero-goal-accent" aria-hidden="true"></view>
+        <view class="hero-goal-inner">
+          <view class="hero-goal-top">
+            <view class="hero-goal-badge">目标测算</view>
+          </view>
+          <view class="hero-goal-value-row">
+            <text class="hero-goal-value">—</text>
+            <text class="hero-goal-unit">km</text>
+          </view>
+          <text class="hero-goal-hint">正在测算你的节奏…</text>
+        </view>
+      </view>
+      <view wx:elif="{{userId <= 0}}" class="hero-goal-card is-guest" bindtap="openMyPage" hover-class="hero-goal-hover" role="button" aria-label="登录后查看个人目标预测">
+        <view class="hero-goal-accent" aria-hidden="true"></view>
+        <view class="hero-goal-inner">
+          <view class="hero-goal-top">
+            <view class="hero-goal-badge">目标预测</view>
+          </view>
+          <text class="hero-goal-guest-title">月 · 年 · 总目标</text>
+          <text class="hero-goal-hint">登录后按节奏预估</text>
+          <text class="hero-goal-login">前往登录 →</text>
+        </view>
       </view>
     </view>
   </view>
-
+  <view class="ranking-curve-zone">
+    <view wx:if="{{hasGoalForecast && activeGoal}}" class="goal-curve-overlay theme-{{activeGoal.theme}}" aria-hidden="true">
+      <view
+        wx:for="{{goalCurveDots}}"
+        wx:key="idx"
+        class="goal-curve-dot"
+        style="left: {{item.x}}rpx; top: {{item.y}}rpx; animation-delay: {{item.delay}}ms;"></view>
+      <view class="goal-curve-anchor"></view>
+    </view>
+    <view class="ranking-note-row">
+      <text class="page-note">和跑友一起，把每一份坚持跑进榜单。</text>
+    </view>
+    <view class="sort-tabs-stage dir-{{runnerDir}} {{activeGoal ? 'theme-' + activeGoal.theme : ''}}">
+      <view class="sort-runner-lane">
+        <view class="sort-runner-carrier at-tab-{{activeIndex}}">
+          <view wx:if="{{activeIndex === 1 && showYearSpeech}}"
+                class="runner-speech dir-{{runnerDir}} {{runnerHopPhase === 'hop-a' ? 'pop-a' : (runnerHopPhase === 'hop-b' ? 'pop-b' : 'pop-init')}}"
+                aria-label="千里之行，始于足下">
+            <view class="runner-speech-float">
+              <view class="runner-speech-bubble">
+                <text wx:for="{{yearSpeechChars}}" wx:key="index" class="speech-char" style="animation-delay: {{item.delay}}ms;">{{item.char}}</text>
+                <view class="runner-speech-tail" aria-hidden="true"></view>
+              </view>
+            </view>
+          </view>
+          <view class="sort-runner-shadow {{runnerHopPhase}}"></view>
+          <view class="sort-runner-hopper {{runnerHopPhase}}">
+            <image
+              class="runner-gif {{runnerDir === 'left' ? 'facing-left' : ''}}"
+              src="{{isFemaleRunner ? '/images/runner-tab-female-wrc.gif' : '/images/runner-tab-male-wrc.gif'}}"
+              mode="aspectFit" />
+          </view>
+        </view>
+      </view>
+      <view class="sort-tabs">
+        <view
+          wx:for="{{tabs}}"
+          wx:key="sort"
+          class="sort-tab tab-{{index}} {{activeIndex === index ? 'active' : ''}}"
+          data-index="{{index}}"
+          bindtap="choose"
+          role="button"
+          aria-label="{{item.label}}排行榜"
+          hover-class="sort-tab-hover">
+          <view class="sort-tab-beam"></view>
+          <view class="sort-tab-surface">
+            <text class="sort-tab-label">{{item.label}}</text>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
   <view class="list-heading">
-    <text>跑者</text>
-    <text>累计跑量</text>
+    <view class="list-heading-copy">
+      <text class="list-title">跑量榜单</text>
+      <text class="list-note">一起向前，每一步都有回响</text>
+    </view>
+    <text class="list-unit">{{tabs[activeIndex].label}} · 公里</text>
   </view>
 
   <view wx:if="{{loading && !loaded}}" class="state-block">
@@ -36,9 +136,9 @@
   </view>
 
   <block wx:elif="{{dataList.length > 0}}">
-    <view wx:for="{{dataList}}" wx:key="id" class="runner-row {{item.isMe ? 'is-me' : ''}}" data-id="{{item.id}}" bindtap="myData">
+    <view wx:for="{{dataList}}" wx:key="id" class="runner-row {{item.isMe ? 'is-me' : ''}} {{item.likeBurstActive ? 'is-bursting' : ''}}" data-id="{{item.id}}" bindtap="myData">
       <view class="runner-rank {{item.rank <= 3 ? 'top-rank' : ''}}">
-        <text wx:if="{{item.rank <= 3}}">0{{item.rank}}</text>
+        <text wx:if="{{item.rank < 10}}">0{{item.rank}}</text>
         <text wx:else>{{item.rank}}</text>
       </view>
       <image wx:if="{{item.header_url}}" class="runner-avatar" src="{{item.header_url}}" mode="aspectFill" />
@@ -46,15 +146,47 @@
       <view class="runner-info">
         <view class="runner-name-line">
           <text class="runner-name">{{item.displayName}}</text>
-          <text wx:if="{{item.isMe}}" class="me-badge">我</text>
-          <text wx:if="{{item.genderLabel}}" class="profile-badge profile-gender-badge">{{item.genderLabel}}</text>
-          <view wx:if="{{item.regionLabel}}" class="profile-badge profile-region-badge"><image class="profile-region-icon" src="/images/place.png" mode="aspectFit"></image><text>{{item.regionLabel}}</text></view>
+          <view wx:if="{{item.hasFullMarathon}}" class="runner-tag is-full-marathon">全马</view>
+          <view wx:elif="{{item.hasHalfMarathon}}" class="runner-tag is-half-marathon">半马</view>
         </view>
-        <text class="runner-meta">ID {{item.id}} · 跑步 {{item.displayCount}} 次</text>
+        <text wx:if="{{item.showRunCount}}" class="runner-meta">ID {{item.id}} · 跑步 {{item.displayCount}} 次</text>
+        <text wx:else class="runner-meta">ID {{item.id}}</text>
       </view>
-      <view class="runner-result">
-        <text class="distance">{{item.displayDistance}}</text>
-        <text class="unit">KM</text>
+      <view class="runner-right {{activeIndex === 0 ? 'is-month' : ''}}">
+        <view wx:if="{{activeIndex === 0 && item.showLike}}" class="runner-like-wrap">
+          <view wx:if="{{item.likeBurstActive}}" class="like-confetti-layer" aria-hidden="true">
+            <view class="like-burst-ring"></view>
+            <text class="like-plus-one">+1</text>
+            <view class="like-confetti p1"></view>
+            <view class="like-confetti p2"></view>
+            <view class="like-confetti p3"></view>
+            <view class="like-confetti p4"></view>
+            <view class="like-confetti p5"></view>
+            <view class="like-confetti p6"></view>
+            <view class="like-confetti p7"></view>
+            <view class="like-confetti p8"></view>
+            <view class="like-confetti p9"></view>
+            <view class="like-confetti p10"></view>
+          </view>
+          <view
+            class="runner-like-btn {{item.likedToday ? 'is-liked' : ''}} {{item.isMe ? 'is-self' : ''}} {{item.likePreserved ? 'is-preserved' : ''}} {{item.likePopPhase === 'a' ? 'like-pop-a' : (item.likePopPhase === 'b' ? 'like-pop-b' : '')}}"
+            data-id="{{item.id}}"
+            catchtap="onLikeTap"
+            hover-class="{{item.canLike ? 'runner-like-hover' : ''}}"
+            role="button"
+            aria-label="{{item.isMe ? ('本月获赞 ' + (item.likeCount || 0) + ' 次') : (item.likePreserved ? (item.displayName + ' 本月保留获赞 ' + (item.likeCount || 0) + ' 次') : (item.likedToday ? ('今日已给 ' + item.displayName + ' 点赞，本月共 ' + (item.likeCount || 0) + ' 赞') : ('给 ' + item.displayName + ' 点赞，当前 ' + (item.likeCount || 0) + ' 赞')))}}">
+            <image
+              class="runner-like-icon"
+              src="{{item.likedToday ? '/images/redesign/thumb-up-active.svg' : '/images/redesign/thumb-up.svg'}}"
+              mode="aspectFit" />
+            <text wx:if="{{item.likeCount > 0}}" class="runner-like-count">{{item.likeCount}}</text>
+            <text wx:else class="runner-like-label">赞</text>
+          </view>
+        </view>
+        <view class="runner-result">
+          <text class="distance">{{item.displayDistance}}</text>
+          <text wx:if="{{item.displayDistance !== '-' && item.displayDistance !== '—'}}" class="unit">KM</text>
+        </view>
       </view>
     </view>
     <view wx:if="{{loadingMore}}" class="list-foot">正在加载更多</view>
@@ -64,3 +196,4 @@
 
   <view wx:if="{{userId <= 0}}" class="guest-note">访客也可以浏览榜单 · 登录后可查看自己的排名</view>
 </view>
+<tabbar tabbar="{{tabbar}}"></tabbar>

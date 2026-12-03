@@ -38,9 +38,49 @@ toDecimal2 = function (x) {
     var num = parseInt(num)
     return num
   }
+function addCommas(str) {
+  var text = '' + str;
+  var dotIdx = text.indexOf('.');
+  var intPart = dotIdx >= 0 ? text.slice(0, dotIdx) : text;
+  var decPart = dotIdx >= 0 ? text.slice(dotIdx) : '';
+  var sign = '';
+  if (intPart.charAt(0) === '-') {
+    sign = '-';
+    intPart = intPart.slice(1);
+  }
+  var out = '';
+  var count = 0;
+  for (var i = intPart.length - 1; i >= 0; i -= 1) {
+    out = intPart.charAt(i) + out;
+    count += 1;
+    if (count % 3 === 0 && i > 0) {
+      out = ',' + out;
+    }
+  }
+  return sign + out + decPart;
+}
+function formatDecimal2(x) {
+  var f = parseFloat(x);
+  if (isNaN(f)) f = 0;
+  return addCommas(toDecimal2(f));
+}
+function formatDecimal1(x) {
+  var f = parseFloat(x);
+  if (isNaN(f)) f = 0;
+  var rounded = Math.round(f * 10) / 10;
+  return addCommas(rounded.toFixed(1));
+}
+function formatInt(x) {
+  var n = parseInt(x, 10);
+  if (isNaN(n)) n = 0;
+  return addCommas('' + n);
+}
 module.exports = {
   GetPercent: GetPercent,
   toDecimal2: toDecimal2,
   getMyDay: getMyDay,
-  slice: slice
+  slice: slice,
+  formatDecimal2: formatDecimal2,
+  formatDecimal1: formatDecimal1,
+  formatInt: formatInt
 }

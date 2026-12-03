@@ -4,5 +4,9 @@
   "navigationBarBackgroundColor": "#fafbf7",
   "navigationBarTitleText": "编辑活动",
   "navigationBarTextStyle": "black",
-  "backgroundColor": "#fafbf7"
+  "backgroundColor": "#fafbf7",
+  "usingComponents": {
+    "site-header": "/components/site-header/site-header",
+    "image-viewer": "/components/image-viewer/image-viewer"
+  }
 }

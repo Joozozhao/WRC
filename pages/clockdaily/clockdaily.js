@@ -1,5 +1,6 @@
 // pages/clockin/clockin.js
 var util = require('../../utils/util.js');
+var clockSportTime = require('../../utils/clock-sport-time.js');
 // 获取应用实例
 const app = getApp()
 Page({
@@ -7,10 +8,13 @@ Page({
    * 页面的初始数据
    */
   data: {
+    userId: 0,
     showView: false,
     addView: true, 
     formatDate: '',
     date: '',
+    sportDate: '',
+    sportTimePart: '',
     tempFilePaths: '',
     actyId: 0,
     isShow_03: false,
@@ -31,7 +35,14 @@ Page({
     wx.switchTab({ url: '../index/index' })
   },
   goLogin: function() {
-    wx.switchTab({ url: '../mydata/mydata' })
+    var that = this
+    util.performLogin({
+      app: app,
+      onSuccess: function(auth) {
+        that.setData({ userId: auth.userId })
+        that.initDay()
+      }
+    })
   },
   uploadAction:function(){ 
     var that = this
@@ -56,61 +67,100 @@ Page({
         var tempFilePaths = res.tempFilePaths
         var userId = app.globalData.userId
         console.log(tempFilePaths)
-        wx.showToast({
-         icon: "loading",
-         title: "正在上传"
-        }),
+        if (typeof wx.showLoading === 'function') {
+          wx.showLoading({ title: '正在识别截图...', mask: true })
+        } else {
+          wx.showToast({ icon: 'loading', title: '正在上传' })
+        }
+        var hideUploadLoading = function () {
+          if (typeof wx.hideLoading === 'function') {
+            wx.hideLoading({ fail: function () {} })
+          }
+        }
         wx.uploadFile({
-           filePath: res.tempFilePaths[0],
-          name: 'file',
-          url: 'https://applet.51welink.com/sport/user/uploadimg',
-          formData: { userId:  userId, fileId:'file' },
-          success: function(ret){
-            console.log(ret);
-            var obj = JSON.parse(ret.data)
+          filePath: res.tempFilePaths[0],
+          name: 'file',
+          url: 'https://applet.51welink.com/sport/user/uploadimg',
+          formData: { userId: userId, fileId: 'file' },
+          success: function(ret){
+            hideUploadLoading()
+            console.log(ret);
+            var obj = {}
+            try {
+              obj = JSON.parse(ret.data)
+            } catch (err) {
+              obj = {}
+            }
             console.log(obj)
-            var speedData = obj.data.speed
+            var ocrData = (obj && obj.data) || {}
+            var speedData = ocrData.speed
             console.log(speedData)
-            if(speedData!=undefined){
-              var speed = speedData;//.replace(/[^0-9]/ig,"")
-              if(speed.substring(0, 1)==0){
-                speed = speed.substring(1,2) + speed.substring(2).replace("'","′").replace("\"","″");
-                that.setData({
-                  speed: speed
-                })
-              }else{
-                speed = speed.replace("'","′").replace("\"","″");
-                that.setData({
-                  speed: speed,
-                })
+            if (speedData !== undefined && speedData !== null && String(speedData) !== '') {
+              var speed = String(speedData)
+              if (speed.substring(0, 1) == 0) {
+                speed = speed.substring(1, 2) + speed.substring(2).replace("'", "′").replace("\"", "″")
+              } else {
+                speed = speed.replace("'", "′").replace("\"", "″")
               }
               that.setData({
-                distance: obj.data.distance,
-                time: obj.data.time,
-                energy: obj.data.energy,
-                steps: obj.data.steps,
-                steps_frequency: obj.data.steps_frequency,
-                stride: obj.data.stride
+                speed: speed
               })
-              if(obj.data.date!=undefined){
-                that.setData({
-                  date: obj.data.date
-                })
-              }
-              console.log(obj.data.date)
             }
-            that.setData({
-              tempFilePaths: obj.data.img,
-              addView: false,
-              showView: true
-            })
-          },
-          fail: function(ret){
-            console.log(ret)
-          }
+            var ocrPatch = {}
+            var ocrKeys = ['distance', 'time', 'energy', 'steps', 'steps_frequency', 'stride']
+            for (var i = 0; i < ocrKeys.length; i++) {
+              var key = ocrKeys[i]
+              if (ocrData[key] !== undefined && ocrData[key] !== null) {
+                ocrPatch[key] = ocrData[key]
+              }
+            }
+            if (Object.keys(ocrPatch).length > 0) {
+              that.setData(ocrPatch)
+            }
+            var rawSportDate = ocrData.date !== undefined && ocrData.date !== null && String(ocrData.date).trim() !== ''
+              ? ocrData.date
+              : (ocrData.sportTime || ocrData.sport_time || ocrData.startTime || ocrData.start_time || ocrData.datetime)
+            var timeState = clockSportTime.resolveSportTimeState(rawSportDate, new Date())
+            if (timeState.recognized) {
+              that._userPickedSportTime = false
+              that.applySportTime(timeState)
+            } else if (!that._userPickedSportTime || !that.data.date) {
+              that.applySportTime(timeState)
+            }
+            console.log(rawSportDate)
+            if (obj && obj.data) {
+              that.setData({
+                tempFilePaths: ocrData.img || '',
+                addView: false,
+                showView: true
+              })
+            }
+          },
+          fail: function(ret){
+            hideUploadLoading()
+            wx.showToast({ title: '上传失败，请重试', icon: 'none' })
+            console.log(ret)
+          }
         })
       }
     })
+  },
+  applySportTime: function(state) {
+    this.setData({
+      sportDate: state.sportDate,
+      sportTimePart: state.sportTimePart,
+      date: state.date
+    })
+  },
+  onSportDateChange: function(e) {
+    var picked = e && e.detail ? e.detail.value : ''
+    this._userPickedSportTime = true
+    this.applySportTime(clockSportTime.mergePickedSportDate(picked, this.data.sportTimePart, new Date()))
+  },
+  onSportTimeChange: function(e) {
+    var picked = e && e.detail ? e.detail.value : ''
+    this._userPickedSportTime = true
+    this.applySportTime(clockSportTime.mergePickedSportTime(this.data.sportDate, picked, new Date()))
   },
   delete: function(){
     this.setData({
@@ -160,6 +210,9 @@ Page({
       wx.showToast({ title: '请先登录小程序！', icon: 'none' })
       return
     }
+    var fallbackSportTime = (that.data.sportDate && that.data.sportTimePart)
+      ? (that.data.sportDate + ' ' + that.data.sportTimePart)
+      : ''
     var data = {
       userId : userId,
       actyId: 0,
@@ -167,7 +220,7 @@ Page({
       distance: formatDate.distance,
       speed: that.data.speed,
       remark: '',
-      sportTime: formatDate.date || that.data.date,
+      sportTime: formatDate.date || that.data.date || fallbackSportTime || clockSportTime.formatCurrentSportTime(new Date()).date,
       duration: formatDate.time || that.data.time,
       energy: formatDate.energy || that.data.energy,
       steps: that.data.steps,
@@ -335,10 +388,16 @@ Page({
     if (wx.canIUse && wx.canIUse('hideShareMenu')) {
       wx.hideShareMenu({ fail: function() {} })
     }
-    var userId = app.globalData.userId
+    var userId = app.globalData.userId || (wx.getStorageSync && wx.getStorageSync('userId')) || 0
+    if (!app.globalData.openId && wx.getStorageSync) {
+      var cachedOpenId = wx.getStorageSync('openId')
+      if (cachedOpenId) app.globalData.openId = cachedOpenId
+    }
+    this._userPickedSportTime = false
     this.setData({
       userId: userId || 0
     })
+    this.applySportTime(clockSportTime.formatCurrentSportTime(new Date()))
     if (!userId || userId <= 0) return
     var data = {
       id: userId
@@ -353,5 +412,18 @@ Page({
       }
     })
     this.initDay()
+  },
+  onShow: function () {
+    var userId = app.globalData.userId || (wx.getStorageSync && wx.getStorageSync('userId')) || 0
+    if (!app.globalData.openId && wx.getStorageSync) {
+      var cachedOpenId = wx.getStorageSync('openId')
+      if (cachedOpenId) app.globalData.openId = cachedOpenId
+    }
+    if (userId && userId !== this.data.userId) {
+      this.setData({ userId: userId })
+    }
+    if (!this.data.sportDate || !this.data.sportTimePart || !this.data.date) {
+      this.applySportTime(clockSportTime.formatCurrentSportTime(new Date()))
+    }
   }
 })

@@ -333,7 +333,7 @@ Page({
     util.request('acty/getactyimgs', 'POST', data, '数据加载中 ...', (res)=>{
       if (requestId !== that._albumRequestId || String(data.actyId) !== String(that.data.actyId)) return
       if(res.data && res.data.success){
-        const list = normalizeGroupPhotos(res.data.data)
+        const list = normalizeGroupPhotos(res.data.data, data.actyId)
         that.setData({
           actyImg: list
         })

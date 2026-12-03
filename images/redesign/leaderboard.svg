@@ -1,0 +1,9 @@
+<!-- Outline companion for the Google Material leaderboard icon. -->
+<svg xmlns="http://www.w3.org/2000/svg" height="24" viewBox="0 0 24 24" width="24">
+  <path d="M0 0h24v24H0z" fill="none"/>
+  <g fill="none" stroke="#000000" stroke-linejoin="round" stroke-width="1.5">
+    <rect height="10.5" rx="0.5" width="4" x="2.75" y="9.75"/>
+    <rect height="16.5" rx="0.5" width="4" x="10" y="3.75"/>
+    <rect height="8.5" rx="0.5" width="4" x="17.25" y="11.75"/>
+  </g>
+</svg>
