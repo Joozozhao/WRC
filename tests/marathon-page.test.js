@@ -175,12 +175,9 @@ test("赛事数据允许待核实通道和二维码，已提供的 PNG 资源与
 
   const wuxi = marathonEvents.getMarathonById("wx-2027");
   assert.equal(wuxi.shortName, "无锡马拉松");
-  const zhoushan = marathonEvents.getMarathonById("zs-2026");
-  assert.equal(zhoushan.status, "closed");
-  assert.ok(marathonEvents.getMarathonEvents("full").includes(zhoushan));
-  assert.ok(marathonEvents.getMarathonEvents("half").includes(zhoushan));
-  assert.ok(!marathonEvents.getMarathonEvents("open").includes(zhoushan));
-  assert.ok(!marathonEvents.getMarathonEvents("upcoming").includes(zhoushan));
+  assert.equal(wuxi.status, "open");
+  assert.equal(wuxi.schedule.startDate, "2027-03-14");
+  assert.equal(marathonEvents.getMarathonById("zs-2026"), null);
   assert.equal(marathonEvents.getMarathonById("xm-2027"), null);
   assert.equal(marathonEvents.getMarathonById("cq-2027"), null);
   assert.equal(marathonEvents.getMarathonById("not-exist"), null);
@@ -274,7 +271,7 @@ test("详情页只加载所选赛事，支持二维码放大、复制通道和�
   assert.equal(withoutViewer.instance.onShareAppMessage().path, "/pages/marathon/marathon");
 });
 
-test("未核实的二维码与通道不触发预览或复制，报名截止的赛事可复制赛讯渠道", () => {
+test("未核实的二维码不触发预览，无锡预报名信息可复制", () => {
   const event = marathonEvents.getMarathonById("sz-2026");
   const { instance, calls } = loadMarathonPage({ page: 'marathondetail', eventsModule: eventSourceFor([event]) });
   instance.onLoad({ id: event.id });
@@ -286,15 +283,14 @@ test("未核实的二维码与通道不触发预览或复制，报名截止的�
   assert.equal(calls.setClipboardData.length, 0);
   assert.equal(calls.showToast.length, 0);
 
-  const closed = loadMarathonPage({ page: 'marathondetail' });
-  closed.instance.onLoad({ id: "zs-2026" });
-  closed.instance.previewQrCode();
-  closed.instance.copyChannel();
-  assert.equal(closed.instance.data.event.qrCode, '');
-  assert.equal(closed.calls.viewerOpen.length, 0);
-  assert.equal(closed.calls.previewImage.length, 0);
-  assert.equal(closed.calls.setClipboardData[0].data, "舟山群岛马拉松");
-  assert.equal(closed.instance.onShareAppMessage().title, "2026 舟山群岛马拉松 · 赛事详情");
+  const wuxiDetail = loadMarathonPage({ page: 'marathondetail' });
+  wuxiDetail.instance.onLoad({ id: "wx-2027" });
+  wuxiDetail.instance.previewQrCode();
+  wuxiDetail.instance.copyChannel();
+  assert.equal(wuxiDetail.instance.data.event.qrCode, '');
+  assert.equal(wuxiDetail.calls.viewerOpen.length, 0);
+  assert.equal(wuxiDetail.calls.setClipboardData[0].data, "官方小程序「参赛助手」 / 公众号「无锡马拉松」");
+  assert.equal(wuxiDetail.instance.onShareAppMessage().title, "2027 海澜之家无锡马拉松 · 赛事详情与报名");
 });
 
 test("首页与「我的」页面均已挂载马拉松预告与报名入口并可正确跳转", () => {
@@ -305,23 +301,23 @@ test("首页与「我的」页面均已挂载马拉松预告与报名入口并�
   assert.ok(indexWxml.includes('catchtap="toMarathon"'));
 
   const { definition: indexDef, navigations: indexNavs } = loadHomePage(marathonEvents, {
-    Date: class extends Date { static now() { return Date.parse('2026-11-26T10:00:00+08:00'); } }
+    Date: class extends Date { static now() { return Date.parse('2026-12-08T12:00:00+08:00'); } }
   });
-  assert.deepEqual(Array.from(indexDef.data.marathonPosters, event => event.id), ['zs-2026', 'wx-2027']);
-  const zhoushan = indexDef.data.marathonPosters[0];
-  assert.equal(zhoushan.posterStatusLabel, '报名截止');
-  assert.equal(zhoushan.raceStartLabel, '12月6日 07:00');
-  assert.equal(zhoushan.daysToStart, 10);
+  assert.deepEqual(Array.from(indexDef.data.marathonPosters, event => event.id), ['wx-2027']);
+  const wuxiPoster = indexDef.data.marathonPosters[0];
+  assert.equal(wuxiPoster.posterStatusLabel, '报名中');
+  assert.equal(wuxiPoster.raceStartLabel, '3月14日 07:00');
+  assert.equal(wuxiPoster.daysToStart, 96);
   for (const event of indexDef.data.marathonPosters) {
     const poster = fs.readFileSync(path.join(rootDir, event.posterUrl));
     assert.deepEqual(poster.subarray(0, 2), Buffer.from([0xff, 0xd8]), '推荐海报是存在的 JPEG 文件');
   }
   indexDef.toMarathon({});
-  indexDef.toMarathon({ currentTarget: { dataset: { id: zhoushan.id } } });
-  assert.deepEqual(indexNavs, ["/pages/marathon/marathon", "/pages/marathondetail/marathondetail?id=zs-2026"]);
+  indexDef.toMarathon({ currentTarget: { dataset: { id: wuxiPoster.id } } });
+  assert.deepEqual(indexNavs, ["/pages/marathon/marathon", "/pages/marathondetail/marathondetail?id=wx-2027"]);
 
   const mydataWxml = fs.readFileSync(path.join(rootDir, "pages/mydata/mydata.wxml"), "utf8");
-  assert.ok(mydataWxml.includes("马拉松报名预告"));
+  assert.ok(mydataWxml.includes("赛事预告"));
   assert.ok(mydataWxml.includes('bindtap="toMarathon"'));
 
   const mydataJs = fs.readFileSync(path.join(rootDir, "pages/mydata/mydata.js"), "utf8");
@@ -448,7 +444,7 @@ test("管理员可在列表取消和恢复推荐，普通跑友与团长不能�
     regular.instance.refreshManagePermission();
     assert.equal(regular.instance.data.canManageRecommendations, false);
     await regular.instance.toggleRecommendation({ currentTarget: { dataset: { id: 'wx-2027' } } });
-    assert.equal(regular.instance.data.recommendationCount, 2);
+    assert.equal(regular.instance.data.recommendationCount, 1);
     assert.equal(regular.calls.showToast.at(-1).title, '仅管理员可设置首页推荐');
   }
 });

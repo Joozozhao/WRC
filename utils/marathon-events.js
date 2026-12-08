@@ -30,94 +30,63 @@ const COMMON_MATERIALS = [
 
 const MARATHON_EVENTS = [
   {
-    id: 'zs-2026',
-    name: '2026 舟山群岛马拉松',
-    shortName: '舟山群岛马拉松',
-    status: 'closed',
-    statusText: '报名已截止',
-    certifications: ['中国田协 A 类'],
-    projectTypes: ['全程马拉松 (42.195km)', '半程马拉松 (21.0975km)'],
-    hasFull: true,
-    hasHalf: true,
-    raceDate: '2026年12月6日（周日）07:00',
-    schedule: {
-      startDate: '2026-12-06',
-      startTime: '07:00'
-    },
-    location: '浙江省舟山市普陀区普陀大剧院',
-    regPeriod: '2026年10月28日 10:00 开放',
-    regDeadline: '全马、半马报名均已结束',
-    scale: '10,000 人（全马 3,000 人，半马 7,000 人）',
-    fee: '全马 170 元，半马 150 元',
-    highlights: '全马和半马均从普陀大剧院出发，沿滨海赛道跑向舟山体育馆。',
-    introDetails: [
-      '领物地点为普陀大剧院。请留意赛事公众号发布的最新领物通知。',
-      '组委会公布的领物时段为 12月3日 13:00–20:00、12月4日 10:00–20:00、12月5日 10:00–22:00。'
-    ],
-    materials: [
-      {
-        name: '报名时使用的有效证件原件',
-        desc: '请本人在赛前携带证件原件领取参赛包。',
-        required: true
-      }
-    ],
-    officialChannel: '舟山群岛马拉松',
-    officialUrl: '微信搜索同名公众号，查看领物通知和参赛指南。',
-    officialSite: 'https://zuicool.com/event/84480',
-    qrCode: '',
-    qrCaption: '',
-    clubTip: '外地跑友可关注 12月5日宁波站至普陀大剧院的预约付费班车通知。'
-  },
-  {
     id: 'wx-2027',
-    name: '2027 无锡马拉松',
+    name: '2027 海澜之家无锡马拉松',
     shortName: '无锡马拉松',
-    status: 'upcoming',
-    statusText: '赛事信息待官方公布',
+    status: 'open',
+    statusText: '预报名进行中',
     certifications: [],
     projectTypes: ['全程马拉松 (42.195km)', '半程马拉松 (21.0975km)'],
     hasFull: true,
     hasHalf: true,
-    raceDate: '待官方公布',
-    location: '江苏省无锡市（具体地点待官方公布）',
-    regPeriod: '待官方公布',
-    regDeadline: '待官方公布',
-    scale: '待官方公布',
+    raceDate: '2027年3月14日（周日）07:00',
+    schedule: {
+      startDate: '2027-03-14',
+      startTime: '07:00',
+      registrationOpensAt: '2026-12-08T10:00:00+08:00',
+      registrationClosesAt: '2026-12-31T17:00:00+08:00',
+      drawPublishedAt: '2027-01-12T00:00:00+08:00'
+    },
+    location: '江苏省无锡市（起跑地点待官方公布）',
+    regPeriod: '2026年12月8日 10:00 — 12月31日 17:00',
+    regDeadline: '2027年1月12日公布抽签结果并开放支付',
+    scale: '36,000 人（全马 27,000 人，半马 9,000 人）',
     fee: '待官方公布',
-    highlights: '2027届赛事日期、报名时间、规模及规程尚待官方公布。',
+    highlights: '2027 无锡马拉松设全马和半马两个项目，整体沿用上届路线，仅环湖路段及江南大学校内路段作细微调整。',
     introDetails: [
-      '2026届官方规程不能作为2027届日期和路线依据。',
-      '报名方式、组别、费用与规模待2027届官方公告。',
-      '二维码未核实，不提供图片扫码。'
+      '各项目额满抽签，先抽签后支付；2027年1月12日在「参赛助手」小程序公布结果和候补代码。',
+      '全马报名须在截止日前24个月内有1次全马或2次半马完赛成绩；半马须有1次半马或2次10公里以上完赛成绩。',
+      '完赛证明须包含赛事举办时间、真实姓名、距离（或可体现距离的项目名称）和完赛时间。',
+      '比赛路线、起跑地点、报名费用和领物要求以2027届官方规程为准。'
     ],
     materials: [
       {
-        name: '二代身份证/有效护照信息',
-        desc: '报名账号须完成实名认证，不可代领参赛包',
+        name: '有效身份证件信息',
+        desc: '用于报名实名校验，具体证件要求以官方报名页为准。',
         required: true
       },
       {
-        name: '2025—2026 年度官方完赛证书',
-        desc: '用于成绩直通免抽签资格审核及分枪起跑区划定',
-        required: false
-      },
-      {
-        name: '电子参赛声明 & 赛前健康体检单',
-        desc: '报名时在线确认《参赛声明》，领物前须准备一年内含心电图体检记录',
+        name: '全马项目完赛证明',
+        desc: '报名截止日前24个月内的1次全马或2次半马完赛成绩。',
         required: true
       },
       {
-        name: '退改候补绑定支付账户',
-        desc: '预报名先缴费、未中签自动原路退回，选择参加候补需保持通道畅通',
+        name: '半马项目完赛证明',
+        desc: '报名截止日前24个月内的1次半马或2次10公里以上完赛成绩。',
+        required: true
+      },
+      {
+        name: '抽签后的支付通道',
+        desc: '2027年1月12日公布结果并开放支付，请留意官方支付期限及候补通知。',
         required: false
       }
     ],
     officialChannel: '官方小程序「参赛助手」 / 公众号「无锡马拉松」',
-    officialUrl: '微信小程序搜索「参赛助手」选择 2027 无锡马拉松',
+    officialUrl: '可通过官网、「无锡体育」或「汇跑赛事」公众号、「参赛助手」小程序及 DeepRun 运动 App 预报名。',
     officialSite: 'https://wuximarathon.com',
     qrCode: '',
     qrCaption: '',
-    clubTip: '请以无锡马拉松官方网站后续发布的2027届信息为准。'
+    clubTip: '预报名截止至12月31日17:00。报名后留意1月12日抽签结果、支付期限及候补通知。'
   },
   {
     id: 'sz-2026',
